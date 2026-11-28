@@ -22,6 +22,20 @@ test('the map, details and navigation work on a phone', async ({ page, mapPage, 
   await expect(mapPage.details).toBeVisible();
   await expect(mapPage.details).toContainText(pallet.pallet_number);
   await expect(mapPage.details.getByRole('button', { name: 'Unload to A1' })).toBeVisible();
+
+  // Unloading confirms as a second step inside the drawer. (A modal opened from
+  // the drawer used to stack underneath it: invisible, yet holding focus.)
+  // Tapping checks the buttons really receive input, not just that they exist.
+  await mapPage.details.getByRole('button', { name: 'Unload to A1' }).tap();
+  const confirm = page.getByRole('dialog', { name: 'Unload pallet' });
+  await expect(confirm).toContainText(pallet.pallet_number);
+  await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused(); // a stray Enter can't commit
+  await confirm.getByRole('button', { name: 'Cancel' }).tap();
+  await expect(mapPage.details.getByRole('button', { name: 'Unload to A1' })).toBeFocused();
+
+  await mapPage.unloadSelected();
+  await expect(mapPage.cell(pallet.location)).toHaveAttribute('data-state', 'free');
+  await expect(mapPage.details).toContainText('This storage location is free.');
   await page.keyboard.press('Escape');
   await expect(mapPage.details).toBeHidden();
 
