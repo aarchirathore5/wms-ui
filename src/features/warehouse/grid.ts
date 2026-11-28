@@ -27,6 +27,16 @@ export function cellAccessibleName(location: Location): string {
   return `${location.code}, ${CELL_STATE_LABEL[state].toLowerCase()}`;
 }
 
+/**
+ * Split a pallet number for narrow bays: the `tail` (last 4 characters) is what
+ * tells neighbouring pallets apart ("PLT-01016" vs "PLT-01017"), so small
+ * screens show only "…1016". Short numbers are kept whole.
+ */
+export function splitPalletNumber(palletNumber: string, tailLength = 4): { head: string; tail: string } {
+  if (palletNumber.length <= tailLength + 2) return { head: '', tail: palletNumber };
+  return { head: palletNumber.slice(0, -tailLength), tail: palletNumber.slice(-tailLength) };
+}
+
 export function indexByCode(locations: readonly Location[]): ReadonlyMap<string, Location> {
   return new Map(locations.map((location) => [location.code, location]));
 }
@@ -47,6 +57,11 @@ export function freeStorageCodes(locations: readonly Location[]): string[] {
   return locations
     .filter((location) => location.kind === 'storage' && !location.is_occupied)
     .map((location) => location.code);
+}
+
+/** Heading for the panel or drawer that hosts the details. */
+export function locationTitle(location: Location | undefined): string {
+  return location ? `Location ${location.code}` : 'Location details';
 }
 
 /** Normalise a `?location=` search param; anything that is not a grid cell becomes null. */

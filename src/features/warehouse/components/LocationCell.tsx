@@ -1,16 +1,10 @@
 import { IconArrowsExchange, IconCircleCheck, IconPackage } from '@tabler/icons-react';
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 
 import type { Location } from '@/api/types';
 
-import { CELL_STATE_LABEL, cellAccessibleName, cellState, type CellState } from '../grid';
+import { cellAccessibleName, cellState, splitPalletNumber } from '../grid';
 import classes from './WarehouseGrid.module.css';
-
-const ICONS: Record<CellState, typeof IconPackage> = {
-  transfer: IconArrowsExchange,
-  free: IconCircleCheck,
-  occupied: IconPackage,
-};
 
 interface LocationCellProps {
   location: Location;
@@ -19,14 +13,35 @@ interface LocationCellProps {
 }
 
 /**
- * One grid cell. Memoised: the map re-polls every few seconds, and thanks to
- * React Query's structural sharing unchanged cells keep the same object
- * identity, so only cells whose data actually changed re-render.
+ * One bay. Memoised: the map re-polls every few seconds, and thanks to React
+ * Query's structural sharing unchanged cells keep the same object identity,
+ * so only bays whose data actually changed re-render.
  */
 export const LocationCell = memo(function LocationCell({ location, selected, onSelect }: LocationCellProps) {
   const state = cellState(location);
-  const Icon = ICONS[state];
-  const caption = state === 'occupied' ? location.pallet?.pallet_number : CELL_STATE_LABEL[state];
+
+  let icon: ReactNode;
+  let caption: ReactNode;
+  if (state === 'occupied') {
+    icon = <IconPackage size={18} stroke={1.75} className={classes.icon} aria-hidden />;
+    const { head, tail } = splitPalletNumber(location.pallet?.pallet_number ?? '');
+    caption = (
+      <>
+        <span className={classes.captionHead}>{head}</span>
+        <span className={head ? classes.captionTail : undefined}>{tail}</span>
+      </>
+    );
+  } else if (state === 'transfer') {
+    icon = <IconArrowsExchange size={18} stroke={1.75} className={classes.icon} aria-hidden />;
+    caption = (
+      <>
+        Transfer<span className={classes.captionExtra}> point</span>
+      </>
+    );
+  } else {
+    icon = <IconCircleCheck size={18} stroke={1.75} className={classes.icon} aria-hidden />;
+    caption = 'Free';
+  }
 
   return (
     <button
@@ -40,7 +55,7 @@ export const LocationCell = memo(function LocationCell({ location, selected, onS
       onClick={() => onSelect(location.code)}
     >
       <span className={classes.code}>{location.code}</span>
-      <Icon size={18} className={classes.icon} aria-hidden />
+      {icon}
       <span className={classes.caption}>{caption}</span>
     </button>
   );

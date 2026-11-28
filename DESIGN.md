@@ -180,9 +180,11 @@ so a poll re-renders only cells that actually changed.
 
 ## 8. Security notes and trade-offs
 
-- **JWT in `localStorage`** keeps sessions across reloads with the UI and API on different
-  free-hosting domains. Third-party cookies would be needed for an httpOnly-cookie design,
-  and browsers increasingly block them. Mitigations: React escapes all output and there is no
+- **JWT in `localStorage`** keeps sessions across reloads with the UI and API on separate
+  hosts. `onrender.com` is on the Public Suffix List, so the two subdomains are different
+  sites to the browser and cannot share a cookie. An httpOnly-cookie design would need
+  third-party cookies, which browsers increasingly block, or a custom domain, which the brief
+  rules out. Mitigations: React escapes all output and there is no
   `dangerouslySetInnerHTML`; access tokens last 15 minutes; refresh tokens rotate, are
   blacklisted after use and are revoked on logout, password reset and deactivation.
 - Login is rate-limited per IP (`30/min`, configurable). Unknown-user and wrong-password

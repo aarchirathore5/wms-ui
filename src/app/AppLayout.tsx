@@ -2,7 +2,6 @@ import {
   ActionIcon,
   AppShell,
   Avatar,
-  Badge,
   Burger,
   Group,
   Menu,
@@ -36,9 +35,14 @@ export function AppLayout() {
 
   return (
     <AppShell
-      header={{ height: 60 }}
-      navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !navOpened } }}
+      header={{ height: 48 }}
+      navbar={{ width: 208, breakpoint: 'sm', collapsed: { mobile: !navOpened } }}
       padding="md"
+      styles={{
+        header: { background: 'var(--wms-shell)', color: 'var(--wms-shell-ink)', borderBottom: 0 },
+        navbar: { background: 'var(--wms-panel)', borderColor: 'var(--wms-rule)' },
+        main: { background: 'var(--wms-ground)' },
+      }}
     >
       <AppShell.Header>
         {/* Lazy-loaded pages: show a thin progress bar while their code downloads. */}
@@ -47,16 +51,25 @@ export function AppLayout() {
         )}
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="xs" wrap="nowrap">
-            <Burger opened={navOpened} onClick={toggleNav} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" />
-            <IconBuildingWarehouse size={26} color="var(--mantine-primary-color-filled)" aria-hidden />
-            <Text fw={700} visibleFrom="xs">
+            <Burger
+              opened={navOpened}
+              onClick={toggleNav}
+              hiddenFrom="sm"
+              size="sm"
+              color="var(--wms-shell-ink)"
+              aria-label="Toggle navigation"
+            />
+            <IconBuildingWarehouse size={22} color="var(--wms-shell-ink)" aria-hidden />
+            <Text fw={600} ff="var(--wms-font-condensed)" fz="md" visibleFrom="xs">
               Warehouse Management
             </Text>
           </Group>
           <Group gap="xs" wrap="nowrap">
             <Tooltip label={`Switch to ${colorScheme === 'dark' ? 'light' : 'dark'} mode`}>
               <ActionIcon
-                variant="default"
+                variant="subtle"
+                color="gray"
+                c="var(--wms-shell-ink)"
                 size="lg"
                 aria-label="Toggle colour scheme"
                 onClick={() => setColorScheme(colorScheme === 'dark' ? 'light' : 'dark')}
@@ -66,18 +79,22 @@ export function AppLayout() {
             </Tooltip>
             <Menu position="bottom-end" withinPortal>
               <Menu.Target>
-                <UnstyledButton aria-label="Account menu" data-testid="account-menu">
+                <UnstyledButton
+                  aria-label={`Account menu, ${user?.username ?? ''} (${user?.role_label ?? ''})`}
+                  data-testid="account-menu"
+                  c="var(--wms-shell-ink)"
+                >
                   <Group gap={8} wrap="nowrap">
-                    <Avatar size="sm" color="indigo" radius="xl">
+                    <Avatar size={28} color="slate" variant="filled" radius="xs" fz="xs" fw={600}>
                       {user?.username.slice(0, 2).toUpperCase()}
                     </Avatar>
                     <div>
-                      <Text size="sm" fw={600} lh={1.1} visibleFrom="xs">
+                      <Text size="sm" fw={600} lh={1.15} visibleFrom="xs">
                         {user?.username}
                       </Text>
-                      <Badge size="xs" variant="light" data-testid="current-role">
+                      <Text size="xs" lh={1.15} c="var(--wms-shell-muted)" data-testid="current-role">
                         {user?.role_label}
-                      </Badge>
+                      </Text>
                     </div>
                   </Group>
                 </UnstyledButton>

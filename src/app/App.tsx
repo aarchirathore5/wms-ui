@@ -8,14 +8,14 @@ import { createQueryClient } from '@/api/queryClient';
 import { AuthProvider } from '@/auth/AuthProvider';
 
 import { router } from './router';
-import { theme } from './theme';
+import { cssVariablesResolver, theme } from './theme';
 
 export function App() {
   // One client per app instance (lazy initialiser: created once, not on every render).
   const [queryClient] = useState(createQueryClient);
 
   return (
-    <MantineProvider theme={theme} defaultColorScheme="auto">
+    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} defaultColorScheme="auto">
       <Notifications position="top-right" limit={3} />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>

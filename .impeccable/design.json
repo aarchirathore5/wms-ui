@@ -1,0 +1,648 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T16:24:41.000Z",
+  "title": "Design System: Warehouse Management UI",
+  "documentPath": "docs/VISUAL_DESIGN.md",
+  "extensions": {
+    "colorMeta": {
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Cobalt",
+        "canonical": "--mantine-color-cobalt-6 / --wms-select",
+        "tonalRamp": [
+          "#123f87",
+          "#164ea6",
+          "#1a5cc4",
+          "#2563d6",
+          "#3f75df",
+          "#5f8de6",
+          "#8aacee",
+          "#b3c9f4",
+          "#d9e4fa",
+          "#eef3fd"
+        ],
+        "note": "Act / selected only. White text 5.2:1."
+      },
+      "cobalt-hover": {
+        "role": "primary",
+        "displayName": "Cobalt, pressed",
+        "canonical": "--mantine-color-cobalt-7",
+        "tonalRamp": [
+          "#123f87",
+          "#164ea6",
+          "#1a5cc4",
+          "#2563d6",
+          "#3f75df",
+          "#5f8de6",
+          "#8aacee",
+          "#b3c9f4",
+          "#d9e4fa",
+          "#eef3fd"
+        ]
+      },
+      "cobalt-dark-scheme": {
+        "role": "primary",
+        "displayName": "Cobalt ring (dark scheme)",
+        "canonical": "--wms-select",
+        "tonalRamp": [
+          "#123f87",
+          "#164ea6",
+          "#1a5cc4",
+          "#2563d6",
+          "#3f75df",
+          "#5f8de6",
+          "#8aacee",
+          "#b3c9f4",
+          "#d9e4fa",
+          "#eef3fd"
+        ]
+      },
+      "free-fill": {
+        "role": "secondary",
+        "displayName": "Free Green Tint",
+        "canonical": "--wms-free-fill",
+        "tonalRamp": [
+          "#0f3a1a",
+          "#1b5e2b",
+          "#226b34",
+          "#2b8a3e",
+          "#2f9e44",
+          "#40c057",
+          "#51cf66",
+          "#8ce99a",
+          "#b2f2bb",
+          "#ebfbee"
+        ],
+        "note": "Free bay fill; empty meter segments. Dark scheme #15301e."
+      },
+      "free-border": {
+        "role": "secondary",
+        "displayName": "Free Green Tape",
+        "canonical": "--wms-free-border",
+        "tonalRamp": [
+          "#0f3a1a",
+          "#1b5e2b",
+          "#226b34",
+          "#2b8a3e",
+          "#2f9e44",
+          "#40c057",
+          "#51cf66",
+          "#8ce99a",
+          "#b2f2bb",
+          "#ebfbee"
+        ],
+        "note": "Free bay edge, non-text: 3.45:1 against the panel (dark #40c057, 6.77:1)."
+      },
+      "free-ink": {
+        "role": "secondary",
+        "displayName": "Free Green Ink",
+        "canonical": "--wms-free-ink",
+        "tonalRamp": [
+          "#0f3a1a",
+          "#1b5e2b",
+          "#226b34",
+          "#2b8a3e",
+          "#2f9e44",
+          "#40c057",
+          "#51cf66",
+          "#8ce99a",
+          "#b2f2bb",
+          "#ebfbee"
+        ],
+        "note": "Bay code on the free tint: 7.29:1 (dark #8ce99a on #15301e, 9.66:1)."
+      },
+      "free-caption": {
+        "role": "secondary",
+        "displayName": "Free Green Caption",
+        "canonical": "--wms-free-caption",
+        "tonalRamp": [
+          "#0f3a1a",
+          "#1b5e2b",
+          "#226b34",
+          "#2b8a3e",
+          "#2f9e44",
+          "#40c057",
+          "#51cf66",
+          "#8ce99a",
+          "#b2f2bb",
+          "#ebfbee"
+        ],
+        "note": "\"Free\" caption: 6.08:1 (dark #b2f2bb, 11.07:1)."
+      },
+      "free-series": {
+        "role": "secondary",
+        "displayName": "Free Series",
+        "canonical": "--wms-free-series",
+        "tonalRamp": [
+          "#0f3a1a",
+          "#1b5e2b",
+          "#226b34",
+          "#2b8a3e",
+          "#2f9e44",
+          "#40c057",
+          "#51cf66",
+          "#8ce99a",
+          "#b2f2bb",
+          "#ebfbee"
+        ],
+        "note": "Chart Free series: 3.45:1 against the panel (dark #51cf66, 7.97:1)."
+      },
+      "occupied-fill": {
+        "role": "secondary",
+        "displayName": "Occupied Red Tint",
+        "canonical": "--wms-occupied-fill",
+        "tonalRamp": [
+          "#5c1013",
+          "#7f1416",
+          "#a51d1d",
+          "#c92a2a",
+          "#e03131",
+          "#fa5252",
+          "#ff6b6b",
+          "#ffa8a8",
+          "#ffc9c9",
+          "#fff0f0"
+        ],
+        "note": "Occupied bay fill. Dark scheme #3a1a1c."
+      },
+      "occupied-border": {
+        "role": "secondary",
+        "displayName": "Occupied Red Tape",
+        "canonical": "--wms-occupied-border",
+        "tonalRamp": [
+          "#5c1013",
+          "#7f1416",
+          "#a51d1d",
+          "#c92a2a",
+          "#e03131",
+          "#fa5252",
+          "#ff6b6b",
+          "#ffa8a8",
+          "#ffc9c9",
+          "#fff0f0"
+        ],
+        "note": "Occupied bay edge: 4.51:1 against the panel (dark #fa5252, 4.87:1)."
+      },
+      "occupied-ink": {
+        "role": "secondary",
+        "displayName": "Occupied Red Ink",
+        "canonical": "--wms-occupied-ink",
+        "tonalRamp": [
+          "#5c1013",
+          "#7f1416",
+          "#a51d1d",
+          "#c92a2a",
+          "#e03131",
+          "#fa5252",
+          "#ff6b6b",
+          "#ffa8a8",
+          "#ffc9c9",
+          "#fff0f0"
+        ],
+        "note": "Bay code on the occupied tint: 6.79:1 (dark #ffa8a8 on #3a1a1c, 8.49:1)."
+      },
+      "occupied-caption": {
+        "role": "secondary",
+        "displayName": "Occupied Red Caption",
+        "canonical": "--wms-occupied-caption",
+        "tonalRamp": [
+          "#5c1013",
+          "#7f1416",
+          "#a51d1d",
+          "#c92a2a",
+          "#e03131",
+          "#fa5252",
+          "#ff6b6b",
+          "#ffa8a8",
+          "#ffc9c9",
+          "#fff0f0"
+        ],
+        "note": "Pallet number caption: 6.79:1 (dark #ffc9c9, 10.75:1)."
+      },
+      "occupied-series": {
+        "role": "secondary",
+        "displayName": "Occupied Series",
+        "canonical": "--wms-occupied-series",
+        "tonalRamp": [
+          "#5c1013",
+          "#7f1416",
+          "#a51d1d",
+          "#c92a2a",
+          "#e03131",
+          "#fa5252",
+          "#ff6b6b",
+          "#ffa8a8",
+          "#ffc9c9",
+          "#fff0f0"
+        ],
+        "note": "Chart Occupied series and filled meter segments: 4.51:1 against the panel (dark #ff6b6b, 5.76:1)."
+      },
+      "hazard-yellow": {
+        "role": "tertiary",
+        "displayName": "Hazard Yellow",
+        "canonical": "--wms-transfer-stripe-b",
+        "tonalRamp": [
+          "#5c4400",
+          "#7a6000",
+          "#b08b00",
+          "#d9ac00",
+          "#f5c400",
+          "#facd24",
+          "#ffd84d",
+          "#ffe58a",
+          "#fff0b8",
+          "#fffbea"
+        ],
+        "note": "A1 transfer point only."
+      },
+      "hazard-black": {
+        "role": "tertiary",
+        "displayName": "Hazard Black",
+        "canonical": "--wms-transfer-stripe-a",
+        "tonalRamp": [
+          "#0b0d10",
+          "#101317",
+          "#15181c",
+          "#1e2227",
+          "#2c323a",
+          "#4a525d",
+          "#8a94a3",
+          "#a5afbc",
+          "#c5ccd5",
+          "#e8ecf1"
+        ]
+      },
+      "transfer-fill": {
+        "role": "tertiary",
+        "displayName": "Hazard Tint",
+        "canonical": "--wms-transfer-fill",
+        "tonalRamp": [
+          "#5c4400",
+          "#7a6000",
+          "#b08b00",
+          "#d9ac00",
+          "#f5c400",
+          "#facd24",
+          "#ffd84d",
+          "#ffe58a",
+          "#fff0b8",
+          "#fffbea"
+        ],
+        "note": "A1 interior; A1 code on fill 15.1:1 (dark 9.39:1)."
+      },
+      "transfer-caption": {
+        "role": "tertiary",
+        "displayName": "Hazard Umber",
+        "canonical": "--wms-transfer-caption",
+        "tonalRamp": [
+          "#5c4400",
+          "#7a6000",
+          "#b08b00",
+          "#d9ac00",
+          "#f5c400",
+          "#facd24",
+          "#ffd84d",
+          "#ffe58a",
+          "#fff0b8",
+          "#fffbea"
+        ],
+        "note": "8.1:1 on the hazard tint."
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger Red",
+        "canonical": "--mantine-color-danger-6",
+        "tonalRamp": [
+          "#6a120a",
+          "#86180e",
+          "#a31e12",
+          "#c42b1c",
+          "#d43a2b",
+          "#df5446",
+          "#e97a6d",
+          "#f2a79e",
+          "#fad4cf",
+          "#fdecea"
+        ],
+        "note": "Solid fill on the committing button of a confirm step, and error text only; distinct from the occupied tint. 5.7:1."
+      },
+      "concrete-ground": {
+        "role": "neutral",
+        "displayName": "Concrete Ground",
+        "canonical": "--wms-ground",
+        "tonalRamp": [
+          "#0b0d10",
+          "#101317",
+          "#15181c",
+          "#1e2227",
+          "#2c323a",
+          "#4a525d",
+          "#8a94a3",
+          "#a5afbc",
+          "#c5ccd5",
+          "#e8ecf1"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "--wms-panel",
+        "tonalRamp": [
+          "#0b0d10",
+          "#101317",
+          "#15181c",
+          "#1e2227",
+          "#2c323a",
+          "#4a525d",
+          "#8a94a3",
+          "#a5afbc",
+          "#c5ccd5",
+          "#e8ecf1"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "--wms-rule",
+        "tonalRamp": [
+          "#0b0d10",
+          "#101317",
+          "#15181c",
+          "#1e2227",
+          "#2c323a",
+          "#4a525d",
+          "#8a94a3",
+          "#a5afbc",
+          "#c5ccd5",
+          "#e8ecf1"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "--wms-ink",
+        "tonalRamp": [
+          "#1b2430",
+          "#24364d",
+          "#2f4259",
+          "#40536d",
+          "#5e7089",
+          "#8696ab",
+          "#a9b8ca",
+          "#c8d3e0",
+          "#e6ecf3",
+          "#f1f4f8"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "--wms-ink-muted",
+        "tonalRamp": [
+          "#1b2430",
+          "#24364d",
+          "#2f4259",
+          "#40536d",
+          "#5e7089",
+          "#8696ab",
+          "#a9b8ca",
+          "#c8d3e0",
+          "#e6ecf3",
+          "#f1f4f8"
+        ],
+        "note": "5.9:1 on panel, 5.4:1 on ground."
+      },
+      "shell-slate": {
+        "role": "neutral",
+        "displayName": "Shell Slate",
+        "canonical": "--wms-shell",
+        "tonalRamp": [
+          "#1b2430",
+          "#24364d",
+          "#2f4259",
+          "#40536d",
+          "#5e7089",
+          "#8696ab",
+          "#a9b8ca",
+          "#c8d3e0",
+          "#e6ecf3",
+          "#f1f4f8"
+        ],
+        "note": "Shell colour only (header, avatar, active nav); no longer a bay state."
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Page title",
+        "purpose": "h1 page titles."
+      },
+      "title": {
+        "displayName": "Panel title",
+        "purpose": "Panel header bars; modal and drawer titles at 1rem."
+      },
+      "readout-value": {
+        "displayName": "Readout",
+        "purpose": "Dashboard counter values, tabular."
+      },
+      "bay-code": {
+        "displayName": "Bay code",
+        "purpose": "A1-E5 inside bays; 1.125rem at <= xs."
+      },
+      "label": {
+        "displayName": "Condensed label",
+        "purpose": "Readout labels and map axis labels, muted ink."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Operating text at Mantine sm."
+      },
+      "field-label": {
+        "displayName": "Field label",
+        "purpose": "Uppercase muted label above a value in the location details list."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Bay captions, hints, meta lines."
+      },
+      "mono": {
+        "displayName": "Identifier",
+        "purpose": "Pallet numbers and barcodes everywhere."
+      }
+    },
+    "shadows": [
+      {
+        "name": "selection-ring",
+        "value": "0 0 0 2px var(--wms-panel), 0 0 0 5px var(--wms-select)",
+        "purpose": "Selected bay: cobalt ring with a panel-coloured gap."
+      },
+      {
+        "name": "hover-ring",
+        "value": "0 0 0 1px var(--wms-ink)",
+        "purpose": "Hovered, unselected bay."
+      },
+      {
+        "name": "focus-outline",
+        "value": "outline: 3px solid var(--wms-select); outline-offset: 2px",
+        "purpose": "Keyboard focus on a bay."
+      }
+    ],
+    "motion": [
+      {
+        "name": "bay-state",
+        "value": "120ms ease-out (box-shadow, border-color)",
+        "purpose": "Bay hover/selection; none under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "36em",
+        "purpose": "Bay grid tightens (4px gap, smaller codes); header text labels hide."
+      },
+      {
+        "name": "sm",
+        "value": "48em",
+        "purpose": "Nav rail collapses behind the burger."
+      },
+      {
+        "name": "md",
+        "value": "62em",
+        "purpose": "Map 7/12 + details 5/12; readout strip 4-up."
+      }
+    ],
+    "darkScheme": {
+      "selector": ":root[data-mantine-color-scheme='dark']",
+      "source": "src/app/tokens.css",
+      "note": "Every --wms-* token has a dark value; free and occupied tints deepen while their tape edges and captions brighten, A1 stripes swap to yellow/ground."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The page or panel action (Load pallet). Cobalt is the only action colour.",
+      "html": "<button class=\"ds-btn-primary\">Load pallet</button>",
+      "css": ".ds-btn-primary { height: 36px; padding: 0 18px; border-radius: 3px; font: 600 14px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; border: 0; background: #2563d6; color: #fff; transition: background 120ms ease-out; } .ds-btn-primary:hover { background: #1a5cc4; } .ds-btn-primary:focus-visible { outline: 2px solid #2563d6; outline-offset: 2px; }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Cancel, and non-committing actions such as opening the unload confirmation.",
+      "html": "<button class=\"ds-btn-default\">Cancel</button>",
+      "css": ".ds-btn-default { height: 36px; padding: 0 18px; border-radius: 3px; font: 600 14px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; border: 1px solid #d5dae0; background: #fff; color: #1b2430; } .ds-btn-default:hover { background: #f1f4f8; } .ds-btn-default:focus-visible { outline: 2px solid #2563d6; outline-offset: 2px; }"
+    },
+    {
+      "name": "Committing Destructive Button",
+      "kind": "button",
+      "refersTo": "button-danger-commit",
+      "description": "Only the final button inside a confirmation (Unload to A1, Remove access). Focus starts on Cancel beside it.",
+      "html": "<div class=\"ds-confirm\"><button class=\"ds-btn-cancel\">Cancel</button><button class=\"ds-btn-danger\">Unload to A1</button></div>",
+      "css": ".ds-confirm { display: flex; gap: 12px; justify-content: flex-end; } .ds-btn-cancel { height: 36px; padding: 0 18px; border-radius: 3px; font: 600 14px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; border: 1px solid #d5dae0; background: #fff; color: #1b2430; } .ds-btn-danger { height: 36px; padding: 0 18px; border-radius: 3px; font: 600 14px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; border: 0; background: #c42b1c; color: #fff; } .ds-btn-danger:hover { background: #a31e12; } .ds-btn-danger:focus-visible, .ds-btn-cancel:focus-visible { outline: 2px solid #2563d6; outline-offset: 2px; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "A work area: 1px rule, 36px titled header bar with controls on the right, 12px body. No shadow.",
+      "html": "<section class=\"ds-panel\"><header class=\"ds-panel-head\"><h2>Floor plan</h2><span class=\"ds-panel-meta\"><b>10</b> occupied &middot; <b>14</b> free</span></header><div class=\"ds-panel-body\">Panel body</div></section>",
+      "css": ".ds-panel { background: #fff; border: 1px solid #d5dae0; border-radius: 3px; color: #1b2430; font: 14px 'IBM Plex Sans', system-ui, sans-serif; max-width: 360px; } .ds-panel-head { display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 4px 12px; border-bottom: 1px solid #d5dae0; box-sizing: border-box; } .ds-panel-head h2 { margin: 0; font: 600 15px/1.25 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif; } .ds-panel-meta { font-variant-numeric: tabular-nums; } .ds-panel-body { padding: 12px; }"
+    },
+    {
+      "name": "Floor-marking Bays",
+      "kind": "custom",
+      "refersTo": "bay-free",
+      "description": "Signature: free = green tint + check + \"Free\", occupied = red tint + pallet box + pallet number, A1 = hazard-stripe frame + exchange arrows; selection is a cobalt ring with a panel gap.",
+      "html": "<div class=\"ds-bays\"><button class=\"ds-bay ds-bay-transfer\"><b>A1</b><span class=\"ds-ic\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 10h14l-4 -4\"/><path d=\"M17 14h-14l4 4\"/></svg></span><small>Transfer point</small></button><button class=\"ds-bay\"><b>B1</b><span class=\"ds-ic\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 12l2 2l4 -4\"/></svg></span><small>Free</small></button><button class=\"ds-bay ds-bay-occ\"><b>C1</b><span class=\"ds-ic\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\"/><path d=\"M12 12l8 -4.5\"/><path d=\"M12 12l0 9\"/><path d=\"M12 12l-8 -4.5\"/><path d=\"M16 5.25l-8 4.5\"/></svg></span><small class=\"ds-mono\">PLT-01016</small></button><button class=\"ds-bay ds-bay-occ ds-sel\"><b>D1</b><span class=\"ds-ic\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\"/><path d=\"M12 12l8 -4.5\"/><path d=\"M12 12l0 9\"/><path d=\"M12 12l-8 -4.5\"/><path d=\"M16 5.25l-8 4.5\"/></svg></span><small class=\"ds-mono\">PLT-01017</small></button></div>",
+      "css": ".ds-bays { display: grid; grid-template-columns: repeat(4, 96px); gap: 6px; padding: 8px; background: #fff; } .ds-bay { aspect-ratio: 1; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; align-items: start; padding: 8px; border: 1.5px solid #2f9e44; border-radius: 3px; background: #ebfbee; color: #1b5e2b; cursor: pointer; text-align: start; transition: box-shadow 120ms ease-out, border-color 120ms ease-out; } .ds-bay b { grid-column: 1; grid-row: 1; font: 600 20px/1 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif; } .ds-ic { grid-column: 2; grid-row: 1; opacity: 0.9; display: inline-flex; } .ds-bay small { grid-column: 1 / -1; grid-row: 3; font: 12px/1.2 'IBM Plex Sans', system-ui, sans-serif; color: #226b34; } .ds-bay .ds-mono { font-family: 'IBM Plex Mono', monospace; font-weight: 500; } .ds-bay-occ { background: #fff0f0; border-color: #e03131; color: #a51d1d; } .ds-bay-occ small { color: #a51d1d; } .ds-bay-transfer { border: 5px solid transparent; background: linear-gradient(#fff0b8, #fff0b8) padding-box, repeating-linear-gradient(-45deg, #1b1b1b 0 5px, #f5c400 5px 10px) border-box; color: #1b1b1b; } .ds-bay-transfer small { color: #5c4400; font-weight: 500; } .ds-bay:hover:not(.ds-sel) { box-shadow: 0 0 0 1px #1b2430; } .ds-bay:focus-visible { outline: 3px solid #2563d6; outline-offset: 2px; } .ds-sel { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #2563d6; } @media (prefers-reduced-motion: reduce) { .ds-bay { transition: none; } }"
+    },
+    {
+      "name": "State Tag",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "The bay drawing at 1.25rem with its state icon, beside its state name; never colour alone.",
+      "html": "<span class=\"ds-tag\"><i class=\"ds-sw\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 12l2 2l4 -4\"/></svg></i>Free</span> <span class=\"ds-tag\"><i class=\"ds-sw ds-sw-occ\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\"/><path d=\"M12 12l8 -4.5\"/><path d=\"M12 12l0 9\"/><path d=\"M12 12l-8 -4.5\"/><path d=\"M16 5.25l-8 4.5\"/></svg></i>Occupied</span> <span class=\"ds-tag\"><i class=\"ds-sw ds-sw-tr\"><svg width=\"10\" height=\"10\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 10h14l-4 -4\"/><path d=\"M17 14h-14l4 4\"/></svg></i>Transfer point (A1)</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; font: 600 14px 'IBM Plex Sans', system-ui, sans-serif; color: #1b2430; } .ds-sw { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; box-sizing: border-box; border: 1px solid #2f9e44; border-radius: 3px; background: #ebfbee; color: #1b5e2b; } .ds-sw-occ { background: #fff0f0; border-color: #e03131; color: #a51d1d; } .ds-sw-tr { border: 3px solid transparent; background: linear-gradient(#fff0b8, #fff0b8) padding-box, repeating-linear-gradient(-45deg, #1b1b1b 0 3px, #f5c400 3px 6px) border-box; color: #1b1b1b; }"
+    },
+    {
+      "name": "Readout with Bay Meter",
+      "kind": "custom",
+      "refersTo": "readout",
+      "description": "Dashboard readout cell: condensed label, tabular value, 24-segment meter in the map colours (red occupied, green-tint free).",
+      "html": "<div class=\"ds-readout\"><div class=\"ds-ro-label\">Occupied</div><div class=\"ds-ro-value\">10</div><div class=\"ds-meter\"><i class=\"f\"></i><i class=\"f\"></i><i class=\"f\"></i><i class=\"f\"></i><i class=\"f\"></i><i class=\"f\"></i><i class=\"f\"></i><i class=\"f\"></i><i class=\"f\"></i><i class=\"f\"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"ds-ro-hint\">of 24 bays &middot; 42%</div></div>",
+      "css": ".ds-readout { width: 280px; padding: 12px 14px 14px; background: #fff; border: 1px solid #d5dae0; border-radius: 3px; color: #1b2430; } .ds-ro-label { font: 600 14px 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif; color: #5b6573; margin-bottom: 4px; } .ds-ro-value { font: 600 28px/1.1 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif; font-variant-numeric: tabular-nums; } .ds-meter { display: flex; gap: 2px; margin-top: 8px; max-width: 18rem; } .ds-meter i { flex: 1; height: 14px; border-radius: 1px; border: 1px solid #2f9e44; background: #ebfbee; } .ds-meter i.f { border-color: #e03131; background: #e03131; } .ds-ro-hint { margin-top: 4px; font: 12px 'IBM Plex Sans', system-ui, sans-serif; color: #5b6573; }"
+    },
+    {
+      "name": "App Header and Rail",
+      "kind": "nav",
+      "refersTo": "app-header",
+      "description": "48px slate header; 208px rail on panel white with a slate-tinted active item.",
+      "html": "<div class=\"ds-shell\"><header class=\"ds-head\"><b>Warehouse Management</b><span class=\"ds-av\">DE</span></header><nav class=\"ds-rail\"><a class=\"ds-nav on\" href=\"#\">Warehouse map</a><a class=\"ds-nav\" href=\"#\">Shuttle status</a><a class=\"ds-nav\" href=\"#\">Auditor dashboard</a></nav></div>",
+      "css": ".ds-shell { width: 420px; font: 14px 'IBM Plex Sans', system-ui, sans-serif; } .ds-head { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: #1b2430; color: #e8ecf1; } .ds-head b { font: 600 16px 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif; } .ds-av { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 2px; background: #40536d; color: #fff; font-size: 12px; font-weight: 600; } .ds-rail { width: 208px; padding: 10px; background: #fff; border-right: 1px solid #d5dae0; } .ds-nav { display: block; padding: 8px 12px; border-radius: 3px; color: #1b2430; font-weight: 500; text-decoration: none; } .ds-nav:hover { background: #f1f4f8; } .ds-nav.on { background: #e6ecf3; color: #24364d; } .ds-nav:focus-visible { outline: 2px solid #2563d6; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Floor, Marked Out",
+    "overview": "The interface is the warehouse floor seen from above, painted the way a real floor is: grey concrete ground, each bay a taped square, and the shuttle's A1 transfer point fenced in black and yellow hazard tape. As the brief mandates, a free bay is a green tint with a green tape edge and an occupied bay is a red tint with a red tape edge. Each bay also carries an icon (a check for free, a pallet box for occupied, exchange arrows for A1) and a caption (\"Free\", the pallet number, \"Transfer point\"). Colour is never the only cue, so a bay still reads in greyscale and print.\n\nIt is an operating tool, dense and ruled rather than decorative. Work areas are flat white panels with a 1px rule and a 36px titled header bar; there are no floating cards and no shadows. Mantine's standard controls stay; the world lends them the palette, the IBM Plex family, tight 2–4px corners and one signature move: the floor-marking bay drawing. It is reused at chip size, with its icon, in the legend and state tags, and carried onto the dashboard as the 24-segment bay meter and the stacked red/green occupancy chart.\n\nRejected outright: floating KPI cards, and any state shown by colour alone.",
+    "keyCharacteristics": [
+      "State by tint, icon and caption: green tint, check and \"Free\"; red tint, pallet box and pallet number; hazard stripes, exchange arrows and \"Transfer point\".",
+      "One action colour: cobalt means act or selected.",
+      "Flat ruled panels on concrete ground; no elevation.",
+      "IBM Plex Sans for UI, Condensed 600 for codes, titles and numbers, Mono for identifiers; tabular figures.",
+      "WCAG 2.2 AA everywhere, in both schemes."
+    ],
+    "rules": [
+      {
+        "name": "The Tint, Icon and Caption Rule",
+        "body": "A bay state is shown three ways at once: a green or red tint, its icon and its caption.\n- Free: green tint, a check and \"Free\".\n- Occupied: red tint, a pallet box and the pallet number.\n- A1: hazard stripes, exchange arrows and \"Transfer point\".\n\nEvery swatch, tag, legend entry and chart series has its name in words beside it. Colour is never the only cue.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Action Colour Rule",
+        "body": "Cobalt means act or selected and nothing else. Selection is a cobalt ring with a panel-coloured gap (2px panel, then 3px cobalt), so it reads on green, red and striped bays alike.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reserved Hues Rule",
+        "body": "Each reserved hue has one meaning:\n- **Hazard yellow** belongs to A1 alone.\n- **Green** means free. Green success toasts and the teal \"Live\" and active dots fit this meaning, so they no longer conflict.\n- **Red tints** mean occupied or stored.\n- **The destructive action** is not a tint. It is a solid `danger` fill, used only on the committing button of a confirm step, so it stays distinct from the occupied tint.\n\nNo page uses these hues for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The AA Pair Rule",
+        "body": "Every text/background pair is ≥ 4.5:1 and every state border ≥ 3:1, in both schemes; the ratio is written beside each token in `tokens.css`. `cssVariablesResolver` darkens Mantine's stock \"light\" and \"filled\" variants theme-wide for this reason; do not remove it, and record the ratio of any new pair next to its token.",
+        "section": "colors"
+      },
+      {
+        "name": "The Condensed Numbers Rule",
+        "body": "Bay codes, titles and counted numbers are Plex Sans Condensed 600; identifiers (pallet numbers, barcodes) are Plex Mono. Tables, badges and anything marked `data-numeric` use tabular figures (`font-variant-numeric: tabular-nums`).",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Lift Rule",
+        "body": "Nothing rests on a shadow. A surface is separated by a 1px rule and a tone step; shadows exist only as state rings.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do draw every bay state as tint + icon + caption: green tint, check and \"Free\"; red tint, pallet box and pallet number; hazard frame, exchange arrows and \"Transfer point\".",
+      "Do use cobalt only for act and selected; draw selection as the ring with a panel-coloured gap (2px + 3px).",
+      "Do take state colours only from the `--wms-free-*` and `--wms-occupied-*` tokens (fill, border, ink, caption, series), so the map, legend, meter and chart agree.",
+      "Do keep every text pair ≥ 4.5:1 and state borders ≥ 3:1 in both schemes, and write the ratio next to any new token in `tokens.css`.",
+      "Do put work in Panels: 1px rule, 36px header bar, 12px body, 2–4px corners.",
+      "Do set bay codes, titles and counts in Plex Sans Condensed 600, pallet numbers and barcodes in Plex Mono, and numbers in tabular figures.",
+      "Do route destructive actions through ConfirmActionPanel with focus on Cancel.",
+      "Do add a dark-scheme value for every new `--wms-*` token."
+    ],
+    "donts": [
+      "Don't let colour be the only cue: every swatch, series and bay needs its icon or word.",
+      "Don't use hazard yellow anywhere but the A1 transfer point.",
+      "Don't use green or red for anything except bay state, green success and health signals, and red error text.",
+      "Don't let a destructive action look like the occupied tint. It is a solid `danger` fill behind a confirm step.",
+      "Don't put shadows on cards, panels or readouts, and don't use floating KPI cards.",
+      "Don't use corners larger than 4px on product surfaces.",
+      "Don't load fonts beyond the self-hosted IBM Plex weights, or fall back to a system display face for titles.",
+      "Don't remove the `cssVariablesResolver` contrast overrides."
+    ]
+  }
+}
