@@ -1,25 +1,14 @@
-import {
-  Badge,
-  Button,
-  Group,
-  Loader,
-  SimpleGrid,
-  Stack,
-  Text,
-  Timeline,
-  Title,
-} from '@mantine/core';
+import { Button, Loader, SimpleGrid, Stack, Text, Timeline, Title } from '@mantine/core';
 import { IconArrowBarToDown, IconArrowBarUp, IconPackageExport, IconPlus } from '@tabler/icons-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
 import type { Location, Pallet } from '@/api/types';
 import { useAuth } from '@/auth/context';
 import { formatDateTime, formatDuration, formatNumber } from '@/lib/format';
 
 import { usePalletDetail } from '../api';
-import { CELL_STATE_LABEL, cellState } from '../grid';
-
-const STATE_COLOR = { free: 'green', occupied: 'red', transfer: 'blue' } as const;
+import { cellState } from '../grid';
+import { StateTag } from './MapLegend';
 
 interface LocationDetailsProps {
   location: Location | undefined;
@@ -27,16 +16,28 @@ interface LocationDetailsProps {
   operationsPaused: boolean;
   onLoadHere: (code: string) => void;
   onUnload: (pallet: Pallet) => void;
+  /** Return focus to "Unload to A1" (after backing out of an in-drawer confirmation). */
+  autoFocusUnload?: boolean;
 }
 
-export function LocationDetails({ location, operationsPaused, onLoadHere, onUnload }: LocationDetailsProps) {
+export function LocationDetails({
+  location,
+  operationsPaused,
+  onLoadHere,
+  onUnload,
+  autoFocusUnload = false,
+}: LocationDetailsProps) {
   const { can } = useAuth();
   const canOperate = can('operate_stock');
+  const unloadRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (autoFocusUnload) unloadRef.current?.focus();
+  }, [autoFocusUnload]);
 
   if (!location) {
     return (
       <Text c="dimmed" size="sm">
-        Select a location on the map to see its details.
+        Select a bay on the map to see its pallet, history and actions.
       </Text>
     );
   }
@@ -44,12 +45,7 @@ export function LocationDetails({ location, operationsPaused, onLoadHere, onUnlo
   const state = cellState(location);
   return (
     <Stack gap="md" data-testid="location-details">
-      <Group justify="space-between">
-        <Title order={3}>Location {location.code}</Title>
-        <Badge color={STATE_COLOR[state]} variant="light" size="lg">
-          {CELL_STATE_LABEL[state]}
-        </Badge>
-      </Group>
+      <StateTag state={state} />
 
       {state === 'transfer' && (
         <Text size="sm">
@@ -77,8 +73,8 @@ export function LocationDetails({ location, operationsPaused, onLoadHere, onUnlo
         <PalletSummary pallet={location.pallet}>
           {canOperate && (
             <Button
-              color="red"
-              variant="light"
+              ref={unloadRef}
+              variant="default"
               leftSection={<IconPackageExport size={16} />}
               disabled={operationsPaused}
               onClick={() => onUnload(location.pallet!)}
@@ -111,8 +107,16 @@ function PalletSummary({ pallet, children }: { pallet: Pallet; children?: ReactN
   return (
     <Stack gap="md">
       <SimpleGrid cols={2} spacing="sm" verticalSpacing="sm">
-        <Field label="Pallet number">{pallet.pallet_number}</Field>
-        <Field label="Barcode">{pallet.barcode}</Field>
+        <Field label="Pallet number">
+          <Text span inherit ff="monospace" fw={500}>
+            {pallet.pallet_number}
+          </Text>
+        </Field>
+        <Field label="Barcode">
+          <Text span inherit ff="monospace">
+            {pallet.barcode}
+          </Text>
+        </Field>
         <Field label="Product">{pallet.product_name}</Field>
         <Field label="Quantity">{formatNumber(pallet.quantity)}</Field>
         <Field label="Loaded">{formatDateTime(pallet.loaded_at)}</Field>
@@ -120,9 +124,9 @@ function PalletSummary({ pallet, children }: { pallet: Pallet; children?: ReactN
       </SimpleGrid>
       {children}
       <div>
-        <Text size="xs" c="dimmed" tt="uppercase" fw={600} mb="xs">
+        <Title order={3} mb="xs">
           Movement history
-        </Text>
+        </Title>
         {detail.isPending ? (
           <Loader size="sm" />
         ) : detail.isError ? (
@@ -130,7 +134,7 @@ function PalletSummary({ pallet, children }: { pallet: Pallet; children?: ReactN
             Could not load movement history.
           </Text>
         ) : (
-          <Timeline bulletSize={22} lineWidth={2}>
+          <Timeline bulletSize={22} lineWidth={2} color="slate">
             {detail.data.movements.map((movement) => (
               <Timeline.Item
                 key={movement.id}

@@ -9,9 +9,9 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
-    <Group justify="space-between" align="flex-start" gap="sm" mb="lg" wrap="wrap">
+    <Group justify="space-between" align="flex-start" gap="sm" mb="md" wrap="wrap">
       <Stack gap={4}>
-        <Title order={2}>{title}</Title>
+        <Title order={1}>{title}</Title>
         {description && (
           <Text c="dimmed" size="sm" component="div">
             {description}

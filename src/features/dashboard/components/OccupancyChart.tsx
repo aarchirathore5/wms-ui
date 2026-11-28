@@ -1,7 +1,8 @@
 import { BarChart } from '@mantine/charts';
-import { Card, Group, SegmentedControl, Skeleton, Table, Text, Title } from '@mantine/core';
+import { SegmentedControl, Skeleton, Table, Text } from '@mantine/core';
 import { useMemo, useState } from 'react';
 
+import { Panel } from '@/components/Panel';
 import { QueryErrorAlert } from '@/components/QueryErrorAlert';
 import { formatDayLabel } from '@/lib/format';
 
@@ -24,9 +25,10 @@ export function OccupancyChart() {
   const capacity = rows[0]?.capacity ?? 24;
 
   return (
-    <Card withBorder padding="md" h="100%">
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>Occupancy, last {HISTORY_DAYS} days</Title>
+    <Panel
+      fill
+      title={`Occupancy, last ${HISTORY_DAYS} days`}
+      actions={
         <SegmentedControl
           size="xs"
           value={view}
@@ -37,7 +39,8 @@ export function OccupancyChart() {
           ]}
           aria-label="Display occupancy history as"
         />
-      </Group>
+      }
+    >
 
       {history.isPending ? (
         <Skeleton h={260} />
@@ -49,15 +52,20 @@ export function OccupancyChart() {
           data={rows}
           dataKey="label"
           type="stacked"
+          // Stacked to capacity in the map's colours (red occupied, green free),
+          // named in the legend and split by a panel-coloured hairline.
           withLegend
-          yAxisProps={{ domain: [0, capacity], allowDecimals: false }}
+          legendProps={{ verticalAlign: 'top', height: 36 }}
+          yAxisProps={{ domain: [0, capacity], allowDecimals: false, ticks: [0, 6, 12, 18, 24] }}
+          gridAxis="y"
+          barProps={{ radius: 1, stroke: 'var(--wms-panel)', strokeWidth: 1 }}
           series={[
-            { name: 'occupied', label: 'Occupied', color: 'red.6' },
-            { name: 'free', label: 'Free', color: 'green.6' },
+            { name: 'occupied', label: 'Occupied', color: 'var(--wms-occupied-series)' },
+            { name: 'free', label: 'Free', color: 'var(--wms-free-series)' },
           ]}
         />
       ) : (
-        <Table striped data-testid="history-table">
+        <Table data-testid="history-table">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Day</Table.Th>
@@ -82,6 +90,6 @@ export function OccupancyChart() {
         Today&apos;s bar is the live state and always matches the map. Values are computed from
         every pallet&apos;s load and unload timestamps.
       </Text>
-    </Card>
+    </Panel>
   );
 }

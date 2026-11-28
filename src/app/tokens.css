@@ -1,0 +1,90 @@
+/*
+ * Floor-marking tokens. Shared by the map, the legend, the dashboard meter and
+ * charts, so a bay state looks the same everywhere it appears.
+ * The brief mandates green for free bays and red for occupied ones: both are
+ * light tints with dark text, and an icon plus a caption ("Free" + check,
+ * pallet number + box) carry the state as well, so colour is never alone.
+ * Destructive actions stay distinct: a solid danger fill, only in a confirm step.
+ * Contrast (WCAG): every *-ink / *-caption pair is >= 4.5:1 on its fill, every
+ * bay border and chart series >= 3:1 against the panel.
+ */
+:root {
+  --wms-ground: #f3f4f6; /* concrete floor */
+  --wms-panel: #ffffff;
+  --wms-rule: #d5dae0;
+  --wms-ink: #1b2430;
+  --wms-ink-muted: #5b6573; /* 5.9:1 on panel, 5.4:1 on ground */
+
+  --wms-shell: #1b2430; /* header bar */
+  --wms-shell-ink: #e8ecf1;
+  --wms-shell-muted: #a5afbc; /* 7.2:1 on shell */
+
+  /* Free bay: green tint, dark-green text */
+  --wms-free-fill: #ebfbee;
+  --wms-free-border: #2f9e44; /* 3.5:1 against the panel (non-text) */
+  --wms-free-ink: #1b5e2b; /* 7.3:1 on the fill */
+  --wms-free-caption: #226b34; /* 6.1:1 */
+  --wms-free-series: #2f9e44; /* chart / meter, 3.5:1 against the panel */
+
+  /* Occupied bay: red tint, dark-red text */
+  --wms-occupied-fill: #fff0f0;
+  --wms-occupied-border: #e03131; /* 4.5:1 against the panel */
+  --wms-occupied-ink: #a51d1d; /* 6.8:1 on the fill */
+  --wms-occupied-caption: #a51d1d; /* 6.8:1 */
+  --wms-occupied-series: #e03131; /* chart / meter, 4.5:1 against the panel */
+
+  /* Transfer point A1: hazard tape */
+  --wms-transfer-fill: #fff0b8;
+  --wms-transfer-stripe-a: #1b1b1b;
+  --wms-transfer-stripe-b: #f5c400;
+  --wms-transfer-ink: #1b1b1b; /* 15.1:1 */
+  --wms-transfer-caption: #5c4400; /* 8.1:1 */
+
+  --wms-select: #2563d6; /* cobalt ring; drawn with a panel-coloured gap */
+
+  --wms-font-condensed: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --wms-ground: #15181c;
+  --wms-panel: #1e2227;
+  --wms-rule: #343b45;
+  --wms-ink: #e8ecf1;
+  --wms-ink-muted: #a5afbc; /* 8.0:1 on panel */
+
+  --wms-shell: #0f1317;
+  --wms-shell-ink: #e8ecf1;
+  --wms-shell-muted: #a5afbc;
+
+  --wms-free-fill: #15301e;
+  --wms-free-border: #40c057; /* 6.8:1 against the panel */
+  --wms-free-ink: #8ce99a; /* 9.7:1 on the fill */
+  --wms-free-caption: #b2f2bb; /* 11.1:1 */
+  --wms-free-series: #51cf66; /* 8.0:1 against the panel */
+
+  --wms-occupied-fill: #3a1a1c;
+  --wms-occupied-border: #fa5252; /* 4.9:1 against the panel */
+  --wms-occupied-ink: #ffa8a8; /* 8.5:1 on the fill */
+  --wms-occupied-caption: #ffc9c9; /* 10.8:1 */
+  --wms-occupied-series: #ff6b6b; /* 5.8:1 against the panel */
+
+  --wms-transfer-fill: #3b3010;
+  --wms-transfer-stripe-a: #f5c400;
+  --wms-transfer-stripe-b: #15181c;
+  --wms-transfer-ink: #ffd84d; /* 9.4:1 */
+  --wms-transfer-caption: #f2e2a6; /* 10.0:1 */
+
+  --wms-select: #5b9bff;
+}
+
+/* Tabular figures wherever numbers are compared or scanned. */
+.mantine-Table-table,
+.mantine-Badge-root,
+[data-numeric] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Browser surfaces carry the world too. */
+::selection {
+  background: color-mix(in srgb, var(--mantine-color-cobalt-6) 28%, transparent);
+}

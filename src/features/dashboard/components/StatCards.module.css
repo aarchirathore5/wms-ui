@@ -1,0 +1,57 @@
+/* Readout strip: four cells divided by rules, like a panel of counters. */
+.strip {
+  /* 1px rules between cells: each cell draws its own right and bottom edge,
+     and the strip clips the outer ones. */
+  overflow: hidden;
+}
+
+.readout {
+  min-width: 0;
+  padding: 0.75rem 0.875rem 0.875rem;
+  border-right: 1px solid var(--wms-rule);
+  border-bottom: 1px solid var(--wms-rule);
+  margin: 0 -1px -1px 0;
+}
+
+.label {
+  font-family: var(--wms-font-condensed);
+  font-weight: 600;
+  font-size: var(--mantine-font-size-sm);
+  color: var(--wms-ink-muted);
+  margin-bottom: 0.25rem;
+}
+
+.value {
+  font-family: var(--wms-font-condensed);
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--wms-ink);
+}
+
+.moveIcon {
+  align-self: center;
+  color: var(--wms-ink-muted);
+}
+
+/* Bay meter: 24 segments in the map's colours (red = occupied, green tint = free). */
+.meter {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.5rem;
+  max-width: 18rem;
+}
+
+.segment {
+  flex: 1;
+  height: 0.875rem;
+  border-radius: 1px;
+  border: 1px solid var(--wms-free-border);
+  background: var(--wms-free-fill);
+
+  &[data-filled] {
+    border-color: var(--wms-occupied-series);
+    background: var(--wms-occupied-series);
+  }
+}
