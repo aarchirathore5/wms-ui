@@ -89,3 +89,53 @@ These are real defects that running the code exposed; they were not visible from
 - [ ] Ran the app as each role in the browser.
 - [ ] Deployed and verified the hosted URLs.
 - *Changes I made after review:* …
+
+## UI design pass with Impeccable
+
+After the first pass I used **Impeccable** (`pbakaus/impeccable`, v4.11.1), a design-quality
+plugin for Claude Code, to review and improve the UI. It runs inside the same Claude Code
+session (same model). It adds design playbooks, a deterministic anti-pattern detector, and
+review/documentation subagents. It ran locally; nothing was uploaded (not signed in).
+
+### What was run, in order
+
+| Step | Impeccable command | Outcome |
+|---|---|---|
+| 1 | `audit` | Technical audit scored **14/20**. Main findings: light-mode status colours and dimmed text failed WCAG AA (2.2–3.3:1), the live indicator re-announced every second, no `h1`, and pallet numbers truncated on phones. Report: `.impeccable/audit/`. |
+| 2 | `doctor` | Flagged `DESIGN.md` as stale. This was a false positive: it treats any `DESIGN.md` as a visual spec, and ours is the system-design document. **I declined its suggested fixes** (regenerating or compacting `DESIGN.md`), which would have overwritten this document. |
+| 3 | `critique` (Warehouse map, Auditor dashboard) | Two isolated subagents: a design review, and a detector/browser pass. Scores: map **26/40**, dashboard **24/40**. It found a real **P0 bug**: on screens ≤ 992px, the unload confirmation opened *behind* the details drawer, invisible but holding keyboard focus on the destructive button. I verified this independently in the browser before acting on it. |
+| 4 | `harden` | P0 fixed: unload confirms as a second step inside the drawer, the drawer steps aside for the Load dialog, and every confirmation starts with focus on **Cancel**. A mobile Playwright regression was added and confirmed to **fail on the old code**. |
+| 5 | `init` | Wrote `PRODUCT.md` (users, purpose, constraints) after a short interview. |
+| 6 | Visual direction build, then finish review, then documentation | I chose the visual direction ("floor-marking": IBM Plex, slate shell, hazard-striped A1, panels with header bars, readout strip with a 24-bay meter). The finish-reviewer subagent returned **fix** (5 items); after the fixes it returned **ship**. The documenter wrote the visual spec to **`docs/VISUAL_DESIGN.md`** (not `DESIGN.md`) plus `.impeccable/design.json`. |
+| 7 | Requirement correction | The critique had proposed "occupied is not red". **I overrode that**: the brief mandates green for free and red for occupied. The palette was restored (tint + dark text + icon + caption, colour never the only cue), the chart went back to stacked Occupied + Free with a legend, and the rule is now recorded in `PRODUCT.md` so later passes don't revert it. |
+
+Commits: `65a12ed` (P0 fix and visual system) and `7872a21` (brief-mandated green/red palette).
+
+### How the output was verified
+
+| Check | Result |
+|---|---|
+| `tsc -b` / ESLint | clean |
+| Vitest | 31 passed (adds unit tests for the pallet-number split on narrow bays) |
+| Playwright e2e (desktop and mobile projects) | 26 passed |
+| Impeccable detector on changed files | 0 findings |
+| Computed-contrast probe over every text node: Login, Map (with and without a selection), Shuttle, Dashboard, Users; light and dark; 390 / 640 / 1440px | 0 failures, from dozens in the audit |
+| Bay and chart colours measured from computed styles, light and dark | text 6.8–11.1:1; bay borders and chart series ≥ 3.45:1 against the panel |
+| `npm run build` | succeeds; self-hosted fonts add about 5 KB gzipped of CSS |
+
+### Judgement calls that were mine, not the tool's
+
+- Keeping `DESIGN.md` as the system-design document and putting the visual spec in
+  `docs/VISUAL_DESIGN.md`.
+- Scope: the P0 and P1 issues only. The shuttle chip in the header, a mobile bottom tab bar,
+  a shuttle marker on the map, map-based destination picking, inventory sorting/export and
+  a phone layout for the inventory table were deferred.
+- Restoring the brief's green/red state colours over the tool's proposed palette.
+
+### Known gaps left open
+
+- Users and Login inherit the theme but were not redesigned (stock role-badge hues, a
+  shadow on the login card).
+- On phones the inventory table still scrolls horizontally.
+- Red and green chart segments are only 1.3:1 against each other. A panel-coloured gap,
+  the legend and the Table view carry the distinction.

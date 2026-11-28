@@ -6,12 +6,13 @@ import {
 } from '@mantine/core';
 
 /**
- * Floor-marking world. Bays read like taped floor markings: empty is a hollow
- * outline, occupied is a solid slate mass, and the shuttle's transfer point is
- * taped in hazard stripes. Cobalt means "act / selected". Red (`danger`) is
- * reserved for committing a destructive action; green for system health.
- * State tokens (`--wms-*`) live in `tokens.css`; this file maps the world onto
- * Mantine's components.
+ * Floor-marking world. Per the brief, free bays are green-tinted and occupied
+ * bays red-tinted, each with an icon and a caption so colour is never the only
+ * cue; the shuttle's transfer point A1 is taped in hazard stripes. Cobalt means
+ * "act / selected". Destructive actions stay distinct from the occupied tint:
+ * a solid `danger` fill, only on the committing button of a confirm step.
+ * Slate is the shell colour. State tokens (`--wms-*`) live in `tokens.css`;
+ * this file maps the world onto Mantine's components.
  */
 const cobalt: MantineColorsTuple = [
   '#eef3fd', '#d9e4fa', '#b3c9f4', '#8aacee', '#5f8de6',

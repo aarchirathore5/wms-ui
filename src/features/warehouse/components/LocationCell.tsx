@@ -1,4 +1,4 @@
-import { IconArrowsExchange, IconPackage } from '@tabler/icons-react';
+import { IconArrowsExchange, IconCircleCheck, IconPackage } from '@tabler/icons-react';
 import { memo, type ReactNode } from 'react';
 
 import type { Location } from '@/api/types';
@@ -20,7 +20,7 @@ interface LocationCellProps {
 export const LocationCell = memo(function LocationCell({ location, selected, onSelect }: LocationCellProps) {
   const state = cellState(location);
 
-  let icon: ReactNode = null;
+  let icon: ReactNode;
   let caption: ReactNode;
   if (state === 'occupied') {
     icon = <IconPackage size={18} stroke={1.75} className={classes.icon} aria-hidden />;
@@ -39,6 +39,7 @@ export const LocationCell = memo(function LocationCell({ location, selected, onS
       </>
     );
   } else {
+    icon = <IconCircleCheck size={18} stroke={1.75} className={classes.icon} aria-hidden />;
     caption = 'Free';
   }
 

@@ -1,8 +1,9 @@
 /*
- * Floor-marking bays. State is carried by lightness and silhouette, not hue:
- *   free      hollow tape outline
- *   occupied  solid mass (with a pallet glyph and the pallet number)
+ * Bays, as the brief mandates:
+ *   free      green tint, dark-green text, "Free" + check icon
+ *   occupied  red tint, dark-red text, pallet number + box icon
  *   transfer  A1, framed in hazard stripes like a shuttle zone on the floor
+ * Icons and captions carry the state too, so colour is never the only cue.
  * Tokens: src/app/tokens.css.
  */
 .grid {
@@ -77,7 +78,7 @@
 
 .cell[data-state='occupied'] {
   background: var(--wms-occupied-fill);
-  border-color: var(--wms-occupied-fill);
+  border-color: var(--wms-occupied-border);
   color: var(--wms-occupied-ink);
 }
 
@@ -177,9 +178,13 @@
 
 /* Legend and state tags reuse the bay drawing at chip size. */
 .swatch {
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-width: 1px;
+  container-type: normal;
   flex: none;
   padding: 0;
   aspect-ratio: auto;

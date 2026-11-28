@@ -38,7 +38,8 @@ A deliberately small, exact system: a fixed 5×5 floor (A–E × 1–5), one tra
 
 ## Brand Commitments
 
-None. The product name stays generic ("Warehouse Management" / "WMS"). There is no company or site brand, logo or invented identity.
+- The product name stays generic ("Warehouse Management" / "WMS"). There is no company or site brand, logo or invented identity.
+- **The brief mandates the state colours:** green for free storage locations and red for occupied ones, each with text and an icon ("Free" + check, pallet number + box) so colour is never the only cue. A1 is marked separately as the transfer point. Visual work must keep this pairing.
 
 ## Evidence on Hand
 

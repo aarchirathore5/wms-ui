@@ -1,20 +1,30 @@
 ---
 name: Warehouse Management UI
-description: Floor-marking world for a shuttle warehouse. Bays read like taped floor markings, on concrete-grey ground with ruled white panels.
+description: Floor-marking world for a shuttle warehouse. Bays read like taped floor markings (green free, red occupied, hazard-striped A1) on concrete-grey ground with ruled white panels.
 colors:
   cobalt: "#2563d6"
   cobalt-hover: "#1a5cc4"
   cobalt-dark-scheme: "#5b9bff"
-  occupied-slate: "#24364d"
-  occupied-slate-dark-scheme: "#b7c7db"
-  occupied-ink: "#ffffff"
-  occupied-ink-dark-scheme: "#0f1722"
-  occupied-caption: "#c8d3e0"
-  occupied-caption-dark-scheme: "#2a3a4f"
-  free-tape: "#8a94a3"
-  free-tape-dark-scheme: "#6b7584"
-  free-caption: "#556070"
-  free-caption-dark-scheme: "#a5afbc"
+  free-fill: "#ebfbee"
+  free-fill-dark-scheme: "#15301e"
+  free-border: "#2f9e44"
+  free-border-dark-scheme: "#40c057"
+  free-ink: "#1b5e2b"
+  free-ink-dark-scheme: "#8ce99a"
+  free-caption: "#226b34"
+  free-caption-dark-scheme: "#b2f2bb"
+  free-series: "#2f9e44"
+  free-series-dark-scheme: "#51cf66"
+  occupied-fill: "#fff0f0"
+  occupied-fill-dark-scheme: "#3a1a1c"
+  occupied-border: "#e03131"
+  occupied-border-dark-scheme: "#fa5252"
+  occupied-ink: "#a51d1d"
+  occupied-ink-dark-scheme: "#ffa8a8"
+  occupied-caption: "#a51d1d"
+  occupied-caption-dark-scheme: "#ffc9c9"
+  occupied-series: "#e03131"
+  occupied-series-dark-scheme: "#ff6b6b"
   hazard-yellow: "#f5c400"
   hazard-black: "#1b1b1b"
   transfer-fill: "#fff0b8"
@@ -130,13 +140,13 @@ components:
     height: "36px"
     padding: "4px 12px"
   bay-free:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.free-fill}"
+    textColor: "{colors.free-ink}"
     typography: "{typography.bay-code}"
     rounded: "{rounded.sm}"
     padding: "8px"
   bay-occupied:
-    backgroundColor: "{colors.occupied-slate}"
+    backgroundColor: "{colors.occupied-fill}"
     textColor: "{colors.occupied-ink}"
     typography: "{typography.bay-code}"
     rounded: "{rounded.sm}"
@@ -153,13 +163,16 @@ components:
     typography: "{typography.readout-value}"
     padding: "12px 14px 14px"
   meter-segment:
-    backgroundColor: "{colors.panel}"
+    backgroundColor: "{colors.free-fill}"
     rounded: "{rounded.hairline}"
     height: "14px"
   meter-segment-filled:
-    backgroundColor: "{colors.occupied-slate}"
+    backgroundColor: "{colors.occupied-series}"
   badge:
     rounded: "{rounded.xs}"
+  state-swatch:
+    size: "1.25rem"
+    rounded: "{rounded.sm}"
   app-header:
     backgroundColor: "{colors.shell-slate}"
     textColor: "{colors.shell-ink}"
@@ -177,14 +190,14 @@ components:
 
 **Creative North Star: "The Floor, Marked Out"**
 
-The interface is the warehouse floor seen from above, painted the way a real floor is: grey concrete ground, taped outlines for empty bays, a solid slate mass where a pallet stands, and the shuttle's A1 transfer point fenced in black and yellow hazard tape. State is carried by silhouette and lightness (hollow vs. solid vs. striped), never by a hue per state, so a bay reads at a glance in light mode, dark mode, greyscale and print.
+The interface is the warehouse floor seen from above, painted the way a real floor is: grey concrete ground, each bay a taped square, and the shuttle's A1 transfer point fenced in black and yellow hazard tape. As the brief mandates, a free bay is a green tint with a green tape edge and an occupied bay is a red tint with a red tape edge. Each bay also carries an icon (a check for free, a pallet box for occupied, exchange arrows for A1) and a caption ("Free", the pallet number, "Transfer point"). Colour is never the only cue, so a bay still reads in greyscale and print.
 
-It is an operating tool, dense and ruled rather than decorative. Work areas are flat white panels with a 1px rule and a 36px titled header bar; there are no floating cards and no shadows. Mantine's standard controls stay; the world lends them the palette, the IBM Plex family, tight 2–4px corners and one signature move: the floor-marking bay drawing, reused at chip size in the legend and state tags and as the 24-segment bay meter and single slate occupancy series on the dashboard.
+It is an operating tool, dense and ruled rather than decorative. Work areas are flat white panels with a 1px rule and a 36px titled header bar; there are no floating cards and no shadows. Mantine's standard controls stay; the world lends them the palette, the IBM Plex family, tight 2–4px corners and one signature move: the floor-marking bay drawing. It is reused at chip size, with its icon, in the legend and state tags, and carried onto the dashboard as the 24-segment bay meter and the stacked red/green occupancy chart.
 
-Rejected outright: the red/green status-tile grid and floating KPI cards.
+Rejected outright: floating KPI cards, and any state shown by colour alone.
 
 **Key Characteristics:**
-- State by silhouette: hollow tape (free), solid slate (occupied), hazard stripes (A1).
+- State by tint, icon and caption: green tint, check and "Free"; red tint, pallet box and pallet number; hazard stripes, exchange arrows and "Transfer point".
 - One action colour: cobalt means act or selected.
 - Flat ruled panels on concrete ground; no elevation.
 - IBM Plex Sans for UI, Condensed 600 for codes, titles and numbers, Mono for identifiers; tabular figures.
@@ -192,33 +205,72 @@ Rejected outright: the red/green status-tile grid and floating KPI cards.
 
 ## Colors
 
-A cool slate-and-concrete neutral world with one action blue, one reserved hazard yellow and one reserved red. Every value has a light and a dark-scheme token; the `--wms-*` custom properties in `src/app/tokens.css` switch on `[data-mantine-color-scheme='dark']`.
+A cool slate-and-concrete neutral world with one action blue, a green/red pair for bay state, one reserved hazard yellow and one solid destructive red. Every value has a light and a dark-scheme token; the `--wms-*` custom properties in `src/app/tokens.css` switch on `[data-mantine-color-scheme='dark']`.
 
 ### Primary
 - **Cobalt** (`cobalt`; dark scheme `cobalt-dark-scheme`): the only "act / selected" colour. Primary buttons (the Load pallet button), the selected-bay ring, focus outlines, the active pagination page, text selection (28% mix). Mantine `primaryColor` is the `cobalt` scale at shade 6; hover is shade 7 (`cobalt-hover`).
 
 ### Secondary
-- **Occupied Slate** (`occupied-slate`; dark `occupied-slate-dark-scheme`): the solid mass of an occupied bay, filled bay-meter segments, the occupancy chart's single series, the legend swatch. In dark mode it inverts to a pale slate so that occupied stays the brightest object on the floor. Text on it: `occupied-ink` for the bay code, `occupied-caption` for the pallet number.
+The brief mandates these state colours. The light scheme uses light tints with dark text; the dark scheme uses deep tints with pale text. The ratios below were measured from computed styles, and each one is also written beside its token in `tokens.css`.
+- **Free Green** (`free-fill`, `free-border`, `free-ink`, `free-caption`, `free-series`, each with a `-dark-scheme` value) is used for:
+  - the free bay: its tint, its 1.5px tape edge, its bay code and its "Free" caption;
+  - the legend and state-tag swatch;
+  - empty bay-meter segments (the tint with a green border);
+  - the chart's Free series.
+
+  Contrast:
+
+  | Pair | Light | Dark |
+  |---|---|---|
+  | Code on fill | 7.29:1 | 9.66:1 |
+  | Caption on fill | 6.08:1 | 11.07:1 |
+  | Border against panel | 3.45:1 | 6.77:1 |
+  | Series against panel | 3.45:1 | 7.97:1 |
+- **Occupied Red** (`occupied-fill`, `occupied-border`, `occupied-ink`, `occupied-caption`, `occupied-series`, each with a `-dark-scheme` value) is used for:
+  - the occupied bay: its tint, its 1.5px tape edge, its bay code and its mono pallet-number caption;
+  - the legend and state-tag swatch;
+  - filled bay-meter segments (solid series red);
+  - the chart's Occupied series;
+  - the "Stored" badge in the inventory (Mantine red, darkened light variant).
+
+  Contrast:
+
+  | Pair | Light | Dark |
+  |---|---|---|
+  | Code on fill | 6.79:1 | 8.49:1 |
+  | Caption on fill | 6.79:1 | 10.75:1 |
+  | Border against panel | 4.51:1 | 4.87:1 |
+  | Series against panel | 4.51:1 | 5.76:1 |
 
 ### Tertiary
 - **Hazard Yellow and Hazard Black** (`hazard-yellow`, `hazard-black`): the 45° stripe frame of the A1 transfer point only, inside a pale `transfer-fill` (dark: `transfer-fill-dark-scheme` with the stripes swapped to yellow/ground). Caption text `transfer-caption` (dark: `transfer-caption-dark-scheme`, code in `transfer-ink-dark-scheme`).
-- **Danger Red** (`danger`; dark `danger-dark-scheme`): the filled button that commits a destructive action, and form error text (`--mantine-color-error`; dark `error-text-dark-scheme`). Nothing else.
+- **Danger Red** (`danger`; dark `danger-dark-scheme`) is a solid fill. It appears only on the button that commits a destructive action inside a confirm step, and as form error text (`--mantine-color-error`; dark `error-text-dark-scheme`). Three things keep it distinct from the occupied tint: it is solid, it carries white lettering, and it sits behind a confirmation.
 
 ### Neutral
 - **Concrete Ground** (`concrete-ground` / dark): the AppShell main background, the floor everything sits on.
-- **Panel White** (`panel` / dark): panels, nav rail, the hollow interior of free bays (dark: free bays are recessed to the ground colour).
+- **Panel White** (`panel` / dark): panels and the nav rail. It also draws the 1px stroke between the stacked chart segments and the gap inside the selection ring.
 - **Rule** (`rule` / dark): 1px panel borders, header-bar dividers, readout dividers, Mantine default border.
 - **Ink** (`ink` / dark) and **Muted Ink** (`ink-muted` / dark): body text and dimmed text (Mantine `--mantine-color-dimmed` and `--mantine-color-text` are remapped to these). Placeholder text is `placeholder` (4.8:1).
-- **Free Tape** (`free-tape` / dark): the 1.5px outline of a free bay and empty meter segments; non-text, ≥3:1 against the panel. Free-bay captions use `free-caption`.
-- **Shell Slate** (`shell-slate` / dark), **Shell Ink**, **Shell Muted**: the 48px header bar and its text.
-- **Track** (`track` / dark): empty capacity behind the occupancy bars.
+- **Shell Slate** (`shell-slate` / dark), **Shell Ink**, **Shell Muted**: the 48px header bar and its text. Slate is now only the shell colour (the header, the avatar and the active nav tint). It no longer marks any bay state.
+- **Track** (`track` / dark): a neutral token still defined in `tokens.css`. The shipped chart and meter no longer use it; they draw free capacity in the free series.
 
 ### Named Rules
-**The Silhouette Rule.** A bay state is never a hue. Free is a hollow outline, occupied is a solid mass, A1 is striped tape; any new state must be distinguishable in greyscale and must also carry a word or glyph. Colour is never the only cue.
+**The Tint, Icon and Caption Rule.** A bay state is shown three ways at once: a green or red tint, its icon and its caption.
+- Free: green tint, a check and "Free".
+- Occupied: red tint, a pallet box and the pallet number.
+- A1: hazard stripes, exchange arrows and "Transfer point".
 
-**The One Action Colour Rule.** Cobalt means act or selected and nothing else. Selection is a cobalt ring with a panel-coloured gap (2px panel, then 3px cobalt), so it reads on hollow and solid bays alike.
+Every swatch, tag, legend entry and chart series has its name in words beside it. Colour is never the only cue.
 
-**The Reserved Hues Rule.** Hazard yellow belongs to A1 alone. Red appears only on the button that commits a destructive action (and error text). Green appears only for system health (the "Live" dot). No other page may borrow these hues for decoration or status.
+**The One Action Colour Rule.** Cobalt means act or selected and nothing else. Selection is a cobalt ring with a panel-coloured gap (2px panel, then 3px cobalt), so it reads on green, red and striped bays alike.
+
+**The Reserved Hues Rule.** Each reserved hue has one meaning:
+- **Hazard yellow** belongs to A1 alone.
+- **Green** means free. Green success toasts and the teal "Live" and active dots fit this meaning, so they no longer conflict.
+- **Red tints** mean occupied or stored.
+- **The destructive action** is not a tint. It is a solid `danger` fill, used only on the committing button of a confirm step, so it stays distinct from the occupied tint.
+
+No page uses these hues for decoration.
 
 **The AA Pair Rule.** Every text/background pair is ≥ 4.5:1 and every state border ≥ 3:1, in both schemes; the ratio is written beside each token in `tokens.css`. `cssVariablesResolver` darkens Mantine's stock "light" and "filled" variants theme-wide for this reason; do not remove it, and record the ratio of any new pair next to its token.
 
@@ -257,7 +309,7 @@ All three are self-hosted via `@fontsource` in `src/main.tsx` (Sans 400/500/600,
 
 ## Elevation & Depth
 
-The system is flat. Panels, cards, readouts and bays have no shadow (`Card` defaults to `shadow: 'none'`). Depth comes from tone instead: panels sit on darker ground, the header is the darkest slab, and in dark mode free bays recess to the ground colour while occupied bays become the brightest object. The only `box-shadow`s in the system are rings: the cobalt selection ring with a panel gap, and a 1px ink hover ring on bays. Overlays (modal, menu, drawer, toasts) keep Mantine's stock overlay treatment.
+The system is flat. Panels, cards, readouts and bays have no shadow (`Card` defaults to `shadow: 'none'`). Depth comes from tone instead: panels sit on darker ground, the header is the darkest slab, and in dark mode the bay tints deepen while their tape edges and captions brighten. The only `box-shadow`s in the system are rings: the cobalt selection ring with a panel gap, and a 1px ink hover ring on bays. Overlays (modal, menu, drawer, toasts) keep Mantine's stock overlay treatment.
 
 ### Shadow Vocabulary
 - **Selection ring** (`box-shadow: 0 0 0 2px var(--wms-panel), 0 0 0 5px var(--wms-select)`): the selected bay.
@@ -268,7 +320,12 @@ The system is flat. Panels, cards, readouts and bays have no shadow (`Card` defa
 
 ## Shapes
 
-Tight, machined corners: 2px for badges and the avatar (`xs`), 3px default for buttons, inputs, cards and bays (`sm`), 4px for modals and drawers (`md`), 1px for meter segments and chart bars. Mantine's `lg` (6px) and `xl` (8px) exist in the theme but are not used by the world. Borders are 1px rules on panels, 1.5px tape on free bays, and a 5px (4px at ≤ xs) striped border-box on A1; the legend swatch draws the same frame at 3px. The bay is a square (`aspect-ratio: 1`), and its drawing is reused at 1rem chip size.
+Tight, machined corners: 2px for badges and the avatar (`xs`), 3px default for buttons, inputs, cards and bays (`sm`), 4px for modals and drawers (`md`), 1px for meter segments and chart bars. Mantine's `lg` (6px) and `xl` (8px) exist in the theme but are not used by the world. Borders:
+- 1px rules on panels.
+- 1.5px green or red tape on free and occupied bays.
+- A 5px striped border-box on A1 (4px at ≤ xs).
+
+The bay is a square (`aspect-ratio: 1`). Its drawing is reused as a 1.25rem swatch with a 1px edge (a 3px striped frame for A1). The swatch holds the state icon at 12px (10px for A1).
 
 ## Components
 
@@ -283,8 +340,8 @@ Mantine buttons at 36px with the 3px corner; quiet and confident.
 Every consequential action passes through an explicit confirmation: the consequence, any error as an inline alert, then Cancel (default) and the committing button, right-aligned. **Focus starts on Cancel**, so a stray Enter or a barcode scanner's trailing Enter cannot commit unseen. The same panel renders inside the mobile details drawer.
 
 ### Chips / Badges / State tags
-- **Badge:** 2px corner, sentence case, weight 600, tabular figures, the darkened "light" variant (e.g. slate "Stored" in the inventory).
-- **State tag / swatch:** the bay drawn at 1rem beside its name in 600 weight; it is never shown without the word.
+- **Badge:** 2px corner, sentence case, weight 600, tabular figures, the darkened "light" variant. Example: the red-light "Stored" badge in the inventory, which matches the occupied state.
+- **State tag / swatch:** the bay drawn at 1.25rem with its state icon inside, beside its name in 600 weight. It is never shown without the word. The map legend lists Free, Occupied and "Transfer point (A1)", each followed by a muted hint.
 
 ### Cards / Containers (Panel)
 - **Corner Style:** 3px.
@@ -300,19 +357,34 @@ Mantine inputs at 3px radius with the rule border; placeholder in `placeholder`,
 A 208px rail of NavLinks, 18px Tabler icons, label weight 500; the active item takes the slate "light" tint. Below `sm` the rail becomes a burger-toggled overlay. The 48px slate header carries the brand in Condensed 600 and a 28px slate avatar with a 2px corner.
 
 ### Floor-marking bay (signature)
-A square, clickable bay: Condensed bay code top-left, a 16px state glyph top-right (pallet box for occupied, transfer arrows for A1), caption at the bottom (free: "Free"; occupied: pallet number in mono 500; A1: "Transfer point"). Hover adds the 1px ink ring; selection the cobalt ring with a panel gap; keyboard focus a 3px cobalt outline offset 2px. Transitions are 120ms ease-out on box-shadow and border, removed under `prefers-reduced-motion`.
+A square, clickable bay with three parts:
+- **Bay code:** Condensed, top-left.
+- **State icon:** top-right, 18px (14px at ≤ xs). A circle-check for free, a pallet box for occupied, exchange arrows for A1.
+- **Caption:** at the bottom. "Free" for free, the pallet number in mono 500 for occupied, "Transfer point" for A1.
+
+Free bays use the green tint with green tape; occupied bays use the red tint with red tape. Hover adds the 1px ink ring; selection the cobalt ring with a panel gap; keyboard focus a 3px cobalt outline offset 2px. Transitions are 120ms ease-out on box-shadow and border, removed under `prefers-reduced-motion`.
 
 ### Readout strip and bay meter (dashboard)
-One panel split by 1px rules into four readouts (label in Condensed muted, value in `readout-value`, a muted hint) instead of four floating KPI cards. The Occupied readout carries a 24-segment bay meter, one segment per storage bay, drawn in the map's own marking: hollow tape for free, solid slate for occupied, 2px gaps, max 18rem.
+One panel split by 1px rules into four readouts (label in Condensed muted, value in `readout-value`, a muted hint) instead of four floating KPI cards. The Occupied readout carries a 24-segment bay meter, one segment per storage bay, in the map's colours:
+- Free segments: the green tint with a green border.
+- Occupied segments: solid occupied-series red.
+- Segments are 14px tall with 2px gaps; the meter is at most 18rem wide.
 
 ### Occupancy chart
-A stacked bar per day on a fixed 0–24 capacity axis: one measured series in occupied slate, the remainder drawn as empty track, 1px bar radius, y-grid only. A Chart/Table toggle gives the same data as a table.
+A stacked bar per day on a fixed 0–24 capacity axis:
+- Occupied is drawn in the occupied-series red, Free in the free-series green.
+- A legend at the top names both series.
+- A 1px panel-coloured stroke separates the two segments of each bar.
+- Bars have a 1px radius; only the y-grid is drawn.
+
+The Chart/Table toggle stays and shows the same data as a table.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** draw any bay state with the floor-marking vocabulary (hollow tape, solid slate, hazard frame) and pair it with a word or glyph.
+- **Do** draw every bay state as tint + icon + caption: green tint, check and "Free"; red tint, pallet box and pallet number; hazard frame, exchange arrows and "Transfer point".
 - **Do** use cobalt only for act and selected; draw selection as the ring with a panel-coloured gap (2px + 3px).
+- **Do** take state colours only from the `--wms-free-*` and `--wms-occupied-*` tokens (fill, border, ink, caption, series), so the map, legend, meter and chart agree.
 - **Do** keep every text pair ≥ 4.5:1 and state borders ≥ 3:1 in both schemes, and write the ratio next to any new token in `tokens.css`.
 - **Do** put work in Panels: 1px rule, 36px header bar, 12px body, 2–4px corners.
 - **Do** set bay codes, titles and counts in Plex Sans Condensed 600, pallet numbers and barcodes in Plex Mono, and numbers in tabular figures.
@@ -320,9 +392,10 @@ A stacked bar per day on a fixed 0–24 capacity axis: one measured series in oc
 - **Do** add a dark-scheme value for every new `--wms-*` token.
 
 ### Don't:
-- **Don't** give a state its own hue, and don't build a red/green status-tile grid.
+- **Don't** let colour be the only cue: every swatch, series and bay needs its icon or word.
 - **Don't** use hazard yellow anywhere but the A1 transfer point.
-- **Don't** use red except on the button that commits a destructive action (and error text); don't use green except for system health.
+- **Don't** use green or red for anything except bay state, green success and health signals, and red error text.
+- **Don't** let a destructive action look like the occupied tint. It is a solid `danger` fill behind a confirm step.
 - **Don't** put shadows on cards, panels or readouts, and don't use floating KPI cards.
 - **Don't** use corners larger than 4px on product surfaces.
 - **Don't** load fonts beyond the self-hosted IBM Plex weights, or fall back to a system display face for titles.

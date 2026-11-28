@@ -1,7 +1,12 @@
 /*
  * Floor-marking tokens. Shared by the map, the legend, the dashboard meter and
  * charts, so a bay state looks the same everywhere it appears.
- * Contrast (WCAG): every *-ink / *-caption pair is >= 4.5:1 on its fill.
+ * The brief mandates green for free bays and red for occupied ones: both are
+ * light tints with dark text, and an icon plus a caption ("Free" + check,
+ * pallet number + box) carry the state as well, so colour is never alone.
+ * Destructive actions stay distinct: a solid danger fill, only in a confirm step.
+ * Contrast (WCAG): every *-ink / *-caption pair is >= 4.5:1 on its fill, every
+ * bay border and chart series >= 3:1 against the panel.
  */
 :root {
   --wms-ground: #f3f4f6; /* concrete floor */
@@ -14,16 +19,19 @@
   --wms-shell-ink: #e8ecf1;
   --wms-shell-muted: #a5afbc; /* 7.2:1 on shell */
 
-  /* Free bay: hollow tape outline */
-  --wms-free-fill: #ffffff;
-  --wms-free-border: #8a94a3; /* 3.1:1 against the panel (non-text) */
-  --wms-free-ink: #1b2430; /* 15.7:1 */
-  --wms-free-caption: #556070; /* 6.4:1 */
+  /* Free bay: green tint, dark-green text */
+  --wms-free-fill: #ebfbee;
+  --wms-free-border: #2f9e44; /* 3.5:1 against the panel (non-text) */
+  --wms-free-ink: #1b5e2b; /* 7.3:1 on the fill */
+  --wms-free-caption: #226b34; /* 6.1:1 */
+  --wms-free-series: #2f9e44; /* chart / meter, 3.5:1 against the panel */
 
-  /* Occupied bay: solid mass */
-  --wms-occupied-fill: #24364d;
-  --wms-occupied-ink: #ffffff; /* 12.3:1 */
-  --wms-occupied-caption: #c8d3e0; /* 8.1:1 */
+  /* Occupied bay: red tint, dark-red text */
+  --wms-occupied-fill: #fff0f0;
+  --wms-occupied-border: #e03131; /* 4.5:1 against the panel */
+  --wms-occupied-ink: #a51d1d; /* 6.8:1 on the fill */
+  --wms-occupied-caption: #a51d1d; /* 6.8:1 */
+  --wms-occupied-series: #e03131; /* chart / meter, 4.5:1 against the panel */
 
   /* Transfer point A1: hazard tape */
   --wms-transfer-fill: #fff0b8;
@@ -33,7 +41,6 @@
   --wms-transfer-caption: #5c4400; /* 8.1:1 */
 
   --wms-select: #2563d6; /* cobalt ring; drawn with a panel-coloured gap */
-  --wms-track: #e3e7ec; /* empty meter segments, chart capacity */
 
   --wms-font-condensed: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
 }
@@ -49,14 +56,17 @@
   --wms-shell-ink: #e8ecf1;
   --wms-shell-muted: #a5afbc;
 
-  --wms-free-fill: #15181c; /* recessed */
-  --wms-free-border: #6b7584; /* 3.4:1 against the panel */
-  --wms-free-ink: #e8ecf1; /* 15.0:1 */
-  --wms-free-caption: #a5afbc; /* 8.0:1 */
+  --wms-free-fill: #15301e;
+  --wms-free-border: #40c057; /* 6.8:1 against the panel */
+  --wms-free-ink: #8ce99a; /* 9.7:1 on the fill */
+  --wms-free-caption: #b2f2bb; /* 11.1:1 */
+  --wms-free-series: #51cf66; /* 8.0:1 against the panel */
 
-  --wms-occupied-fill: #b7c7db; /* occupied is the brightest object */
-  --wms-occupied-ink: #0f1722; /* 10.5:1 */
-  --wms-occupied-caption: #2a3a4f; /* 6.7:1 */
+  --wms-occupied-fill: #3a1a1c;
+  --wms-occupied-border: #fa5252; /* 4.9:1 against the panel */
+  --wms-occupied-ink: #ffa8a8; /* 8.5:1 on the fill */
+  --wms-occupied-caption: #ffc9c9; /* 10.8:1 */
+  --wms-occupied-series: #ff6b6b; /* 5.8:1 against the panel */
 
   --wms-transfer-fill: #3b3010;
   --wms-transfer-stripe-a: #f5c400;
@@ -65,7 +75,6 @@
   --wms-transfer-caption: #f2e2a6; /* 10.0:1 */
 
   --wms-select: #5b9bff;
-  --wms-track: #2c323a;
 }
 
 /* Tabular figures wherever numbers are compared or scanned. */
