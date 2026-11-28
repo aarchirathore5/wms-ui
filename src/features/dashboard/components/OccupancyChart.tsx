@@ -52,15 +52,16 @@ export function OccupancyChart() {
           data={rows}
           dataKey="label"
           type="stacked"
-          // One measured series on a capacity track: the free part is the
-          // complement of the occupied part, so it is drawn as empty floor,
-          // not as a second competing colour.
+          // Stacked to capacity in the map's colours (red occupied, green free),
+          // named in the legend and split by a panel-coloured hairline.
+          withLegend
+          legendProps={{ verticalAlign: 'top', height: 36 }}
           yAxisProps={{ domain: [0, capacity], allowDecimals: false, ticks: [0, 6, 12, 18, 24] }}
           gridAxis="y"
-          barProps={{ radius: 1 }}
+          barProps={{ radius: 1, stroke: 'var(--wms-panel)', strokeWidth: 1 }}
           series={[
-            { name: 'occupied', label: 'Occupied bays', color: 'var(--wms-occupied-fill)' },
-            { name: 'free', label: 'Free bays', color: 'var(--wms-track)' },
+            { name: 'occupied', label: 'Occupied', color: 'var(--wms-occupied-series)' },
+            { name: 'free', label: 'Free', color: 'var(--wms-free-series)' },
           ]}
         />
       ) : (

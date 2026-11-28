@@ -35,7 +35,7 @@
   color: var(--wms-ink-muted);
 }
 
-/* Bay meter: 24 segments drawn in the map's own marking (solid = occupied). */
+/* Bay meter: 24 segments in the map's colours (red = occupied, green tint = free). */
 .meter {
   display: flex;
   gap: 2px;
@@ -51,7 +51,7 @@
   background: var(--wms-free-fill);
 
   &[data-filled] {
-    border-color: var(--wms-occupied-fill);
-    background: var(--wms-occupied-fill);
+    border-color: var(--wms-occupied-series);
+    background: var(--wms-occupied-series);
   }
 }

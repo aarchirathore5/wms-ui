@@ -1,17 +1,25 @@
 import { Group, Text } from '@mantine/core';
+import { IconArrowsExchange, IconCircleCheck, IconPackage } from '@tabler/icons-react';
 
 import { CELL_STATE_LABEL, type CellState } from '../grid';
 import classes from './WarehouseGrid.module.css';
 
 const ITEMS: ReadonlyArray<{ state: CellState; label: string; hint: string }> = [
   { state: 'free', label: 'Free', hint: 'empty bay' },
-  { state: 'occupied', label: 'Occupied', hint: 'one pallet in the bay' },
-  { state: 'transfer', label: 'A1 transfer point', hint: 'pallets enter and leave here' },
+  { state: 'occupied', label: 'Occupied', hint: 'pallet number shown' },
+  { state: 'transfer', label: 'Transfer point (A1)', hint: 'pallets enter and leave here' },
 ];
 
-/** A bay drawn at chip size, so the state reads the same as on the map. */
+const STATE_ICON = { free: IconCircleCheck, occupied: IconPackage, transfer: IconArrowsExchange } as const;
+
+/** A bay drawn at chip size, with its icon, so the state reads the same as on the map. */
 export function StateSwatch({ state }: { state: CellState }) {
-  return <span className={`${classes.cell} ${classes.swatch}`} data-state={state} aria-hidden />;
+  const Icon = STATE_ICON[state];
+  return (
+    <span className={`${classes.cell} ${classes.swatch}`} data-state={state} aria-hidden>
+      <Icon size={state === 'transfer' ? 10 : 12} stroke={2} />
+    </span>
+  );
 }
 
 /** Bay state as a small tag: the swatch plus its name (never colour alone). */

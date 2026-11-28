@@ -86,7 +86,7 @@ export function InventoryTable() {
                     <Table.Td style={{ whiteSpace: 'nowrap' }}>
                       {pallet.status === 'stored' ? (
                         <Group gap={6} wrap="nowrap">
-                          <Badge color="slate" variant="light">
+                          <Badge color="red" variant="light">
                             Stored
                           </Badge>
                           <Text size="xs" c="dimmed">
