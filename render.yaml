@@ -1,0 +1,31 @@
+# Render Blueprint for the UI: a free static site (served from Render's CDN; it does not
+# sleep). The API is a separate Blueprint in the wms-api repository.
+services:
+  - type: web
+    runtime: static
+    name: wms-ui
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # The hosted API's URL, e.g. https://wms-api.onrender.com. Baked in at build time,
+      # so changing it needs a redeploy.
+      - key: VITE_API_BASE_URL
+        sync: false
+    routes:
+      # Single-page app: unknown paths (/login, /dashboard, ...) serve index.html and
+      # React Router handles them. Real files such as /assets/*.js are served as-is.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
