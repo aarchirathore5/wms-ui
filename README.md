@@ -8,7 +8,7 @@ history, and admin user management with backend-enforced role permissions.
 |---|---|
 | UI repository (this repo) | https://github.com/<your-github-user>/wms-ui |
 | API repository | https://github.com/<your-github-user>/wms-api · [setup README](https://github.com/<your-github-user>/wms-api#readme) |
-| Hosted UI / login | `<https://…vercel.app/login>` *(TODO after deployment)* |
+| Hosted UI / login | `<https://…onrender.com/login>` *(TODO after deployment)* |
 | Hosted API | `<https://…onrender.com>` · Swagger at `/api/docs/` *(TODO)* |
 | Design & decisions | [DESIGN.md](DESIGN.md) |
 | AI usage | [AI_USAGE.md](AI_USAGE.md) |
@@ -125,19 +125,24 @@ npm run api:types    # regenerate src/api/schema.gen.ts from a running API
 
 ## Deployment (free tier)
 
+Both halves run on **Render**, each from a Blueprint in its own repository, with the data in
+**Neon** PostgreSQL. No payment card is needed.
+
 - **API:** Render web service (`render.yaml` in the API repo) + **Neon** PostgreSQL
   (persistent free tier). Secrets (`DJANGO_SECRET_KEY`, `DATABASE_URL`, `EVAL_*_PASSWORD`)
   are set in the Render dashboard. `seed_demo` runs during each build and is idempotent.
   A scheduled GitHub Actions workflow in the API repo (`demo-activity.yml`, needs a
   `DATABASE_URL` repository secret) performs a few sample loads/unloads three times a day, so
   the hosted 7-day chart keeps changing after the seeded history scrolls out (DESIGN.md §6).
-- **UI:** Vercel static hosting (`vercel.json` adds the SPA rewrite and security headers)
-  with `VITE_API_BASE_URL` set to the API URL. The API's `CORS_ALLOWED_ORIGINS` must contain
-  the UI origin.
+- **UI:** Render static site (`render.yaml` in this repo: `npm ci && npm run build`, publishes
+  `dist/`, rewrites unknown paths to `index.html` for client-side routing, adds security
+  headers). `VITE_API_BASE_URL` is set to the API URL and baked in at build time. The API's
+  `CORS_ALLOWED_ORIGINS` must contain the UI origin.
 
 ## Known limitations
 
-- Free Render instances sleep when idle: the first request after a pause can take ~30–60 s.
+- The free Render API instance sleeps when idle: the first request after a pause can take
+  ~30–60 s. The UI is a static site and loads immediately; its first API call waits.
 - Tokens are kept in `localStorage` (trade-off explained in DESIGN.md §8).
 - Shuttle status/battery are static values from the database. They can be edited only in the
   Django admin (`/admin/`); that is not required by the brief. If the shuttle is set to a

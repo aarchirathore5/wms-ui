@@ -76,8 +76,8 @@ These are real defects that running the code exposed; they were not visible from
 
 ## Remaining uncertainty
 
-- The hosted deployment (Render + Neon + Vercel) is configured (`render.yaml`, `vercel.json`)
-  but had not been deployed at the time of this first pass.
+- The hosted deployment (Render for the UI and API, Neon for the database) is configured
+  (a `render.yaml` in each repository) but had not been deployed at the time of this first pass.
 - `NUM_PROXIES=1` on Render assumes a single proxy hop for client-IP throttling. If Render
   adds more hops, all users would share one login-throttle bucket. This needs checking on the
   live deployment.
