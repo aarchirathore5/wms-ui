@@ -1,19 +1,9 @@
-import {
-  Badge,
-  Card,
-  Group,
-  Pagination,
-  ScrollArea,
-  SegmentedControl,
-  Table,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core';
+import { Badge, Group, Pagination, ScrollArea, SegmentedControl, Table, Text, TextInput } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconSearch } from '@tabler/icons-react';
 import { useState } from 'react';
 
+import { Panel } from '@/components/Panel';
 import { QueryErrorAlert } from '@/components/QueryErrorAlert';
 import { formatDateTime, formatDuration, formatNumber } from '@/lib/format';
 
@@ -29,9 +19,9 @@ export function InventoryTable() {
   const totalPages = Math.max(1, Math.ceil((inventory.data?.count ?? 0) / INVENTORY_PAGE_SIZE));
 
   return (
-    <Card withBorder padding="md">
-      <Group justify="space-between" mb="sm" wrap="wrap">
-        <Title order={4}>Pallet inventory</Title>
+    <Panel
+      title="Pallet inventory"
+      actions={
         <Group gap="xs" wrap="wrap">
           <SegmentedControl
             size="xs"
@@ -49,7 +39,7 @@ export function InventoryTable() {
           />
           <TextInput
             size="xs"
-            placeholder="Pallet, barcode, product or location"
+            placeholder="Pallet, barcode, product…"
             aria-label="Search pallets"
             leftSection={<IconSearch size={14} />}
             value={searchInput}
@@ -59,14 +49,14 @@ export function InventoryTable() {
             }}
           />
         </Group>
-      </Group>
-
+      }
+    >
       {inventory.isError && !inventory.data ? (
         <QueryErrorAlert error={inventory.error} onRetry={() => void inventory.refetch()} />
       ) : (
         <>
           <ScrollArea>
-            <Table striped highlightOnHover miw={720} data-testid="inventory-table">
+            <Table highlightOnHover miw={720} data-testid="inventory-table">
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>Location</Table.Th>
@@ -82,34 +72,36 @@ export function InventoryTable() {
                 {inventory.data?.results.map((pallet) => (
                   <Table.Tr key={pallet.id}>
                     <Table.Td fw={600}>{pallet.location}</Table.Td>
-                    <Table.Td style={{ whiteSpace: 'nowrap' }}>{pallet.pallet_number}</Table.Td>
+                    <Table.Td style={{ whiteSpace: 'nowrap' }} ff="monospace">
+                      {pallet.pallet_number}
+                    </Table.Td>
                     <Table.Td>
                       <Text size="xs" ff="monospace">
                         {pallet.barcode}
                       </Text>
                     </Table.Td>
-                    <Table.Td>{pallet.product_name}</Table.Td>
+                    <Table.Td style={{ whiteSpace: 'nowrap' }}>{pallet.product_name}</Table.Td>
                     <Table.Td ta="right">{formatNumber(pallet.quantity)}</Table.Td>
-                    <Table.Td>{formatDateTime(pallet.loaded_at)}</Table.Td>
-                    <Table.Td>
+                    <Table.Td style={{ whiteSpace: 'nowrap' }}>{formatDateTime(pallet.loaded_at)}</Table.Td>
+                    <Table.Td style={{ whiteSpace: 'nowrap' }}>
                       {pallet.status === 'stored' ? (
-                        <>
-                          <Badge color="red" variant="light">
+                        <Group gap={6} wrap="nowrap">
+                          <Badge color="slate" variant="light">
                             Stored
                           </Badge>
                           <Text size="xs" c="dimmed">
-                            for {formatDuration(pallet.loaded_at)}
+                            {formatDuration(pallet.loaded_at)}
                           </Text>
-                        </>
+                        </Group>
                       ) : (
-                        <>
-                          <Badge color="gray" variant="light">
+                        <Group gap={6} wrap="nowrap">
+                          <Badge color="gray" variant="outline">
                             Unloaded
                           </Badge>
                           <Text size="xs" c="dimmed">
                             {formatDateTime(pallet.unloaded_at)}
                           </Text>
-                        </>
+                        </Group>
                       )}
                     </Table.Td>
                   </Table.Tr>
@@ -134,6 +126,6 @@ export function InventoryTable() {
           </Group>
         </>
       )}
-    </Card>
+    </Panel>
   );
 }

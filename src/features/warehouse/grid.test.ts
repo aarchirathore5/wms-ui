@@ -8,6 +8,7 @@ import {
   freeStorageCodes,
   occupancyCounts,
   parseLocationCode,
+  splitPalletNumber,
 } from './grid';
 
 const pallet = { pallet_number: 'PLT-1' } as Pallet;
@@ -53,5 +54,21 @@ describe('grid helpers', () => {
     [null, null],
   ])('parseLocationCode(%j) -> %j', (input, expected) => {
     expect(parseLocationCode(input)).toBe(expected);
+  });
+});
+
+describe('splitPalletNumber', () => {
+  it.each([
+    ['PLT-01016', { head: 'PLT-0', tail: '1016' }],
+    ['E2E-MWZEBM501FK', { head: 'E2E-MWZEBM5', tail: '01FK' }],
+    ['PLT-1', { head: '', tail: 'PLT-1' }], // short numbers stay whole
+    ['AB1234', { head: '', tail: 'AB1234' }],
+  ])('%s', (input, expected) => {
+    expect(splitPalletNumber(input)).toEqual(expected);
+  });
+
+  it('keeps the whole number when the parts are joined', () => {
+    const { head, tail } = splitPalletNumber('PLT-010120');
+    expect(head + tail).toBe('PLT-010120');
   });
 });
