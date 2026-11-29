@@ -3,7 +3,6 @@ import type { Location } from '@/api/types';
 
 export const COLUMNS = ['A', 'B', 'C', 'D', 'E'] as const;
 export const ROWS = [1, 2, 3, 4, 5] as const;
-export const TRANSFER_POINT = 'A1';
 
 export type CellState = 'transfer' | 'free' | 'occupied';
 
@@ -41,7 +40,7 @@ export function indexByCode(locations: readonly Location[]): ReadonlyMap<string,
   return new Map(locations.map((location) => [location.code, location]));
 }
 
-export interface OccupancyCounts {
+interface OccupancyCounts {
   capacity: number;
   occupied: number;
   free: number;

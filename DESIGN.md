@@ -35,6 +35,20 @@ generated OpenAPI types                  services.py (writes, transactions)    t
   turns it into `src/api/schema.gen.ts`. UI types are aliases of these generated types, so a
   backend contract change becomes a TypeScript compile error.
 
+**API surface** (all under `/api/v1/`; Swagger at `/api/docs/`):
+
+| Endpoint | Who |
+|---|---|
+| `POST auth/login/`, `auth/refresh/`, `auth/logout/` · `GET auth/me/` | anyone / signed in |
+| `GET locations/` (the 25 cells with their pallet), `locations/{code}/` | signed in |
+| `GET pallets/` (`?status=`, `?search=`, `?location=`), `pallets/{id}/` (with movement history) | signed in |
+| `POST pallets/` (load), `pallets/{id}/unload/` | `operate_stock` |
+| `GET shuttles/`, `shuttles/{identifier}/` | signed in |
+| `GET dashboard/summary/`, `dashboard/occupancy-history/?days=`, `movements/` | `view_dashboard` |
+| `GET POST users/`, `GET PATCH users/{id}/`, `POST users/{id}/set-password/` | `manage_users` |
+
+`GET /health/` (no sign-in) answers 200 only when Django runs and the database responds.
+
 ## 3. Data model
 
 ```
@@ -133,7 +147,9 @@ editing the shuttle in `/admin/`.
 - Polling errors keep the last known data and show a "Connection problem" badge.
 - An expired access token is refreshed transparently, and concurrent 401s share one refresh.
   Refresh tokens are single-use, so if another tab already used ours, the tab adopts the new
-  pair that tab stored instead of signing out.
+  pair that tab stored instead of signing out. One narrow race remains: if the other tab's
+  new pair has not reached this tab yet when its refresh is rejected, both tabs sign out.
+  It needs two tabs open past the 15-minute token lifetime and costs one extra sign-in.
 - **Cold starts on free hosting:** the API sleeps when idle, and during the 30–60 s it takes to
   start, browser requests fail rather than wait. `src/api/serverWake.ts` asks `GET /health/`
   (200 only when Django runs and the database answers) every 3 s, with a 10 s limit per
@@ -155,22 +171,28 @@ so a poll re-renders only cells that actually changed.
   pallets in stock at **23:59:59.999999 in the warehouse time zone** (`Asia/Kolkata`,
   configurable). For **today** the snapshot is taken at the current moment, so the last bar
   always equals the live map. `free = 24 − occupied`.
+- **Time zones:** timestamps are stored in UTC. A "day" has to be cut in *some* zone, and a
+  warehouse's day belongs to the site, not the viewer: two auditors in different countries
+  must see the same number for the same date. So days follow the warehouse zone, and the
+  chart caption names it with the UTC offset the API writes into each day's `as_of`
+  (e.g. "UTC+05:30"). Individual timestamps elsewhere (movements, load times) are shown in
+  the viewer's local time.
 - **Computation:** a pallet is in stock at time *t* when `loaded_at ≤ t` and (`unloaded_at` is
-  null or `> t`). All seven days are computed in **one SQL query** using conditional
-  aggregation (`COUNT(*) FILTER (WHERE …)` per day). The same `stored_at(t)` expression
-  defines current stock, so current and historical numbers cannot disagree.
+  null or `> t`) (`stored_at(t)` in `warehouse/models.py`). All days are counted in **one
+  aggregate query** using conditional aggregation (`COUNT(*) FILTER (WHERE …)` per day), plus
+  one query for the capacity. A test pins this at two queries for 1, 7 or 31 days.
+- **Why today always matches the map:** the map counts pallets with `status='stored'`, while
+  the chart applies `stored_at(now)`. A `CHECK` constraint ties `status` to `unloaded_at`, so
+  both select the same rows, and a test asserts that the last bar equals the live count.
 - **Sample history:** `seed_demo` replays a deterministic sequence of loads and unloads over
-  the past 8 days (`random.Random(seed)`). It writes them as ordinary `Pallet` and `Movement`
+  the 8 days before the seed runs (`random.Random(seed)`). It writes them as ordinary `Pallet` and `Movement`
   rows flagged `is_sample=True`, with timestamps relative to when the seed runs, so the chart
   always covers "the last 7 days". It runs once, uses only locations free at seed time, and
   never exceeds 17 occupied, leaving room for manual testing. Because the history is real
   data, the stock left at the end of the replay **is** the current warehouse state.
-- **Keeping the hosted chart current:** the seeded window is fixed, so on a demo that runs for
-  weeks it would scroll out of the 7-day chart and leave it flat. A scheduled GitHub Actions
-  workflow runs `simulate_activity` three times a day against the hosted database. It does a
-  few loads/unloads *at that moment* through the normal `load_pallet`/`unload_pallet`
-  services, so every rule, lock and audit entry applies. It only unloads sample pallets, never
-  real stock. Its movements have no actor and show as "system". Local evaluation does not use it.
+- **Long-running demos:** the history is relative to when the seed ran, so after a week it
+  scrolls out of the chart and only real activity remains. Rerun
+  `reset_sample_data --confirm-database <name>` to regenerate it relative to now.
 - **Trade-off:** intraday peaks are not shown (end-of-day snapshot only). Capacity is assumed
   constant at 24.
 
@@ -194,6 +216,10 @@ so a poll re-renders only cells that actually changed.
   rules out. Mitigations: React escapes all output and there is no
   `dangerouslySetInnerHTML`; access tokens last 15 minutes; refresh tokens rotate, are
   blacklisted after use and are revoked on logout, password reset and deactivation.
+- **Logout is not instant for access tokens.** Access tokens are stateless, so one copied
+  before logout keeps working until it expires (at most 15 minutes). Password reset and
+  deactivation do cut access tokens off immediately (§4). A server-side deny-list would close
+  the gap at the cost of a lookup on every request.
 - Login is rate-limited per IP (`30/min`, configurable). Unknown-user and wrong-password
   attempts return the same message, so accounts cannot be enumerated.
 - **Polling vs WebSockets:** polling with ETags is simple, cacheable, works on free hosting
@@ -202,9 +228,35 @@ so a poll re-renders only cells that actually changed.
   instead of failing. `select_for_update` is a no-op on SQLite but the database already
   serialises writes there. The partial unique indexes behave the same on both databases.
 
-## 9. Deferred work
+## 9. Testing approach
 
-- Moving a pallet between storage locations (the `Movement` model already supports it).
+Each layer tests what it can prove most cheaply:
+
+- **pytest (API, 121 tests):** the rules that must hold whatever the UI does. Database
+  constraints (inserts that bypass the services must fail), the permission matrix for every
+  role × endpoint, stock rules including a simulated race between check and insert (409, and
+  nothing written), session revocation, history maths at day boundaries, and seeding that is
+  repeatable and never touches real stock.
+- **Playwright (27 tests):** the real UI against the real API, signing in as each role. Tests
+  assert the **server state** as well as the screen (after a load, the map, the pallet details,
+  the movement log and the API all agree). They also cover the 5-second update between two
+  sessions, the 403s returned by the API, and a phone viewport. Only two things are faked with
+  `page.route`: a cold start, and the shuttle going unavailable (only the Django admin can
+  change it).
+- **Vitest (37 tests):** pure UI logic: grid helpers, form schemas, formatting, the cold-start
+  wait.
+
+Data strategy: each test creates uniquely named pallets and a fixture unloads them even when
+the test fails, so the suite can run repeatedly against the same database. It runs serially
+because every test shares one 24-slot warehouse, with no retries so flakiness stays visible.
+
+Gaps: tests run on SQLite; the PostgreSQL row-lock path runs only on the hosted deployment.
+There is no CI, and the suites have been run on Windows only.
+
+## 10. Deferred work
+
+- Moving a pallet between storage locations. This needs a `move` movement kind and a
+  source location on `Movement`, which today records only loads and unloads at one location.
 - Shuttle telemetry and status editing in the UI (only the Django admin today).
 - Server-sent events or WebSockets for push updates; an offline-capable PWA for floor devices.
 - Audit export (CSV) and date-range filters on the dashboard.

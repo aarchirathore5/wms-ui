@@ -62,3 +62,16 @@ export function formatDayLabel(isoDate: string): string {
   if (!year || !month || !day) return isoDate;
   return dayLabelFormat.format(new Date(year, month - 1, day));
 }
+
+/**
+ * The UTC offset an API timestamp was written in ("…T23:59:59+05:30" -> "UTC+05:30").
+ *
+ * The API writes timestamps in the warehouse time zone, so this tells the viewer which
+ * zone defines "end of day" for the occupancy history, wherever they are.
+ */
+export function utcOffsetLabel(iso: string): string | null {
+  if (iso.endsWith('Z')) return 'UTC';
+  const offset = /([+-]\d{2}:\d{2})$/.exec(iso)?.[1];
+  if (!offset) return null;
+  return offset === '+00:00' ? 'UTC' : `UTC${offset}`;
+}

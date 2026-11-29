@@ -2,7 +2,7 @@ import { IconChartBar, IconLayoutGrid, IconRobot, IconUsers, type Icon } from '@
 
 import type { Capability } from '@/api/types';
 
-export interface NavItem {
+interface NavItem {
   to: string;
   label: string;
   icon: Icon;

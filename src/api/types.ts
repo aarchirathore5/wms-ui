@@ -23,7 +23,6 @@ export type UserUpdateRequest = Schemas['PatchedUserUpdateRequest'];
 export type SetPasswordRequest = Schemas['SetPasswordRequest'];
 
 export type Location = Schemas['Location'];
-export type LocationKind = Schemas['LocationKindEnum'];
 export type Pallet = Schemas['Pallet'];
 export type PalletDetail = Schemas['PalletDetail'];
 export type PalletMovement = Schemas['PalletMovement'];

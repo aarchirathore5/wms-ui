@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDayLabel, formatDuration, formatRelative } from './format';
+import { formatDayLabel, formatDuration, formatRelative, utcOffsetLabel } from './format';
 
 describe('formatDayLabel', () => {
   it('keeps the calendar day regardless of the runtime timezone', () => {
@@ -10,6 +10,19 @@ describe('formatDayLabel', () => {
 
   it('returns unparseable input unchanged', () => {
     expect(formatDayLabel('not-a-date')).toBe('not-a-date');
+  });
+});
+
+describe('utcOffsetLabel', () => {
+  it('reads the offset the API wrote the timestamp in', () => {
+    expect(utcOffsetLabel('2026-11-27T23:59:59.999999+05:30')).toBe('UTC+05:30');
+    expect(utcOffsetLabel('2026-11-27T23:59:59-08:00')).toBe('UTC-08:00');
+  });
+
+  it('names UTC itself plainly and gives up on timestamps without an offset', () => {
+    expect(utcOffsetLabel('2026-11-27T23:59:59Z')).toBe('UTC');
+    expect(utcOffsetLabel('2026-11-27T23:59:59+00:00')).toBe('UTC');
+    expect(utcOffsetLabel('2026-11-27T23:59:59')).toBeNull();
   });
 });
 
