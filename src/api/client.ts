@@ -7,7 +7,7 @@ import type { TokenRefresh } from './types';
 type Method = 'GET' | 'POST' | 'PATCH';
 type Query = Record<string, string | number | boolean | null | undefined>;
 
-export interface RequestOptions {
+interface RequestOptions {
   body?: unknown;
   query?: Query;
   signal?: AbortSignal;
@@ -51,7 +51,7 @@ let refreshInFlight: Promise<string | null> | null = null;
  * Single-flight: if several requests get a 401 at the same time, they all wait
  * for one refresh request instead of each sending their own.
  */
-export function refreshAccessToken(rejectedAccess: string | undefined): Promise<string | null> {
+function refreshAccessToken(rejectedAccess: string | undefined): Promise<string | null> {
   refreshInFlight ??= (async () => {
     const current = tokenStore.getSnapshot();
     if (!current) return null;

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { Panel } from '@/components/Panel';
 import { QueryErrorAlert } from '@/components/QueryErrorAlert';
-import { formatDayLabel } from '@/lib/format';
+import { formatDayLabel, utcOffsetLabel } from '@/lib/format';
 
 import { HISTORY_DAYS, useOccupancyHistory } from '../api';
 
@@ -23,6 +23,7 @@ export function OccupancyChart() {
     [history.data],
   );
   const capacity = rows[0]?.capacity ?? 24;
+  const offset = rows[0] ? utcOffsetLabel(rows[0].as_of) : null;
 
   return (
     <Panel
@@ -86,7 +87,8 @@ export function OccupancyChart() {
       )}
 
       <Text size="xs" c="dimmed" mt="sm">
-        Each bar is the warehouse state at the end of that day (23:59, warehouse time zone).
+        Each bar is the warehouse state at the end of that day (23:59 warehouse time
+        {offset ? `, ${offset}` : ''}).
         Today&apos;s bar is the live state and always matches the map. Values are computed from
         every pallet&apos;s load and unload timestamps.
       </Text>

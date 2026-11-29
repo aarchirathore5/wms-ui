@@ -6,10 +6,10 @@ history, and admin user management with backend-enforced role permissions.
 
 | | Link |
 |---|---|
-| UI repository (this repo) | https://github.com/<your-github-user>/wms-ui |
-| API repository | https://github.com/<your-github-user>/wms-api · [setup README](https://github.com/<your-github-user>/wms-api#readme) |
-| Hosted UI / login | `<https://…onrender.com/login>` *(TODO after deployment)* |
-| Hosted API | `<https://…onrender.com>` · Swagger at `/api/docs/` *(TODO)* |
+| UI repository (this repo) | https://github.com/aarchirathore5/wms-ui |
+| API repository | https://github.com/aarchirathore5/wms-api · [setup README](https://github.com/aarchirathore5/wms-api#readme) |
+| Hosted UI / login | https://wms-ui-eko8.onrender.com (opens the sign-in page) |
+| Hosted API | https://wms-api-csa0.onrender.com · Swagger at [`/api/docs/`](https://wms-api-csa0.onrender.com/api/docs/) · health at [`/health/`](https://wms-api-csa0.onrender.com/health/) |
 | Design & decisions | [DESIGN.md](DESIGN.md) |
 | AI usage | [AI_USAGE.md](AI_USAGE.md) |
 
@@ -33,11 +33,11 @@ separately in the submission form and are never committed.
 
 ## Run locally
 
-Start the API first (full details in the [API README](https://github.com/<your-github-user>/wms-api#readme)):
+Start the API first (full details in the [API README](https://github.com/aarchirathore5/wms-api#readme)):
 
 ```bash
 cd wms-api
-python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
+python -m venv .venv && source .venv/Scripts/activate   # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env                                 # fill in the EVAL_*_PASSWORD values
 python manage.py migrate --noinput
@@ -118,26 +118,27 @@ Removing access, not deleting, is the designed behaviour.
 ```bash
 npm run typecheck    # tsc -b, strict
 npm run lint         # ESLint (typescript-eslint, react-hooks)
-npm run test:unit    # Vitest: grid logic, validation schemas, formatting, server wake-up (35 tests)
+npm run test:unit    # Vitest: grid logic, validation schemas, formatting, server wake-up (37 tests)
 npm run build        # production bundle
 npm run api:types    # regenerate src/api/schema.gen.ts from a running API
 ```
 
 ## Deployment (free tier)
 
-Both halves run on **Render**, each from a Blueprint in its own repository, with the data in
-**Neon** PostgreSQL. No payment card is needed.
+Both halves run on **Render**, with the data in **Neon** PostgreSQL. No payment card is
+needed. The services were created in the Render dashboard from the public repository URLs.
+Each repository also has a `render.yaml` that records the intended settings and can be used
+as a Render Blueprint.
 
 - **API:** Render web service (`render.yaml` in the API repo) + **Neon** PostgreSQL
   (persistent free tier). Secrets (`DJANGO_SECRET_KEY`, `DATABASE_URL`, `EVAL_*_PASSWORD`)
   are set in the Render dashboard. `seed_demo` runs during each build and is idempotent.
-  A scheduled GitHub Actions workflow in the API repo (`demo-activity.yml`, needs a
-  `DATABASE_URL` repository secret) performs a few sample loads/unloads three times a day, so
-  the hosted 7-day chart keeps changing after the seeded history scrolls out (DESIGN.md §6).
-- **UI:** Render static site (`render.yaml` in this repo: `npm ci && npm run build`, publishes
-  `dist/`, rewrites unknown paths to `index.html` for client-side routing, adds security
-  headers). `VITE_API_BASE_URL` is set to the API URL and baked in at build time. The API's
-  `CORS_ALLOWED_ORIGINS` must contain the UI origin.
+- **UI:** Render static site. Build command `npm ci && npm run build`, publish directory
+  `dist/`. `VITE_API_BASE_URL` is set to the API URL and baked in at build time, so changing
+  it needs a redeploy. The API's `CORS_ALLOWED_ORIGINS` must contain the UI origin.
+  A **rewrite rule** (`/*` → `/index.html`, action *Rewrite*, not *Redirect*) is required:
+  the app has a single HTML page and draws every screen in the browser, so without it,
+  refreshing or opening a link such as `/dashboard` returns the host's "Not Found".
 
 ## Known limitations
 
@@ -149,7 +150,9 @@ Both halves run on **Render**, each from a Blueprint in its own repository, with
 - Shuttle status/battery are static values from the database. They can be edited only in the
   Django admin (`/admin/`); that is not required by the brief. If the shuttle is set to a
   non-idle status or a battery below 10 %, the map pauses stock operations until it is back.
-- On the hosted demo, movements by the activity job appear with the actor "system".
+- The sample history is generated once, relative to when `seed_demo` first ran. On a demo
+  that stays up for more than a week it scrolls out of the 7-day chart, which then shows only
+  real activity. `reset_sample_data` regenerates it (API README).
 - Live updates use polling (3 s), not WebSockets.
 - `package.json` overrides Rollup with its official WebAssembly build. The development
   machine's Windows Smart App Control blocks Rollup's unsigned native binary. The WASM build

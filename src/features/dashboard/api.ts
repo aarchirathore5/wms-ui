@@ -26,7 +26,7 @@ export function useOccupancyHistory(days = HISTORY_DAYS) {
 
 export type InventoryStatus = 'stored' | 'unloaded' | 'all';
 
-export interface InventoryFilters {
+interface InventoryFilters {
   status: InventoryStatus;
   search: string;
   page: number;

@@ -1,36 +1,46 @@
 # AI usage
 
-> **Status:** the first pass was produced with an AI coding agent. The "My review" section
-> at the bottom is mine to complete before submission, with what I changed after reading
-> the code myself.
+I built this project with Claude Code as my coding agent. This file covers what I asked it
+to do, how I checked its output, and the decisions I made myself.
 
 ## Tools
 
 - **Claude Code** (Anthropic CLI agent, model Claude Opus 5.5) for planning, implementation
-  of both repositories, tests, documentation and local verification.
+  of both repositories, tests, documentation, local verification and a final pre-submission
+  review.
+- **Impeccable**, a design plugin that runs inside Claude Code, for the UI design pass (below).
 - No other AI tools. No paid external APIs are used by the application itself.
+
+## Pre-existing work
+
+Only open-source libraries, used as published: Django, Django REST Framework, SimpleJWT,
+drf-spectacular, django-cors-headers, WhiteNoise and gunicorn on the API; React, Mantine,
+TanStack Query, React Router, zod, Recharts (via Mantine charts), Tabler icons and the IBM
+Plex fonts (Fontsource) on the UI; Playwright, Vitest and openapi-typescript for testing and
+types. No starter repository, template or other applicant's work was used. The application
+code, tests and documentation were written for this assessment.
 
 ## What the agent was asked to do
 
 Build a first pass of both repositories from the brief. The emphasis was on maintainable
 structure over feature count: thin views with service and selector layers, database-enforced
 invariants, capability-based permissions, generated API types, and a repeatable Playwright
-suite. I then review the code, run it in the browser and iterate.
+suite. I then ran it in the browser, deployed it, and iterated on what I found.
 
 ## How the output was verified
 
 Nothing was accepted on the strength of "it compiled". Every layer was executed:
 
-| Check | Result at hand-off |
+| Check | Result at submission |
 |---|---|
-| `pytest` (API) | 118 passed, run twice back-to-back |
+| `pytest` (API) | 121 passed |
 | `ruff check` / `ruff format --check` | clean |
 | `manage.py makemigrations --check` | no pending migrations |
 | `manage.py spectacular --validate --fail-on-warn` | schema valid, no warnings |
 | `tsc -b` (strict) / ESLint | clean |
-| Vitest | 26 passed |
+| Vitest | 37 passed |
 | `npm run build` | succeeds |
-| Playwright against the real running API and UI | 25 passed, run twice against the same DB |
+| Playwright against the real running API and UI | 27 passed, run twice against the same DB |
 | Manual smoke test with HTTP calls | login, 403 for auditor writes, 409 conflicts, 400 field errors, ETag → 304 |
 | Visual check | screenshots of map, dialog, dashboard, users, mobile and dark mode reviewed; a table layout issue was fixed |
 
@@ -74,68 +84,77 @@ These are real defects that running the code exposed; they were not visible from
    binary. Replaced with Rollup's official WASM build through an npm `overrides` entry
    (documented in the README).
 
+12. **Cold starts after deploying:** on the hosted demo, the first sign-in after the free
+    Render API had gone to sleep simply failed. I added a `/health/` poll that starts when the
+    login page opens, shows "Waking up the server" and holds the sign-in until the API
+    answers, plus a Playwright test that fakes a slow start.
+
+## Pre-submission review
+
+Before submitting I had Claude Code act as a strict evaluator. It re-ran the evaluator's
+steps on clean clones (fresh SQLite file, `migrate`, `seed_demo` twice, servers on
+non-default ports, credentials only from environment variables). It also probed the API
+directly: concurrent loads and unloads, every role against every endpoint, session
+revocation after password reset and deactivation, input validation, and the history maths
+at day boundaries in two time zones. All of that passed. The findings were mostly about the
+documentation, and I decided what to do with each:
+
+- **Fixed:** placeholder links and stale test counts in the READMEs and this file; a false
+  claim in `DESIGN.md` that the `Movement` model already supported moves between locations;
+  the chart caption said "warehouse time zone" without naming it, so it now shows the UTC
+  offset (DESIGN.md §6 explains why days follow the warehouse, not the viewer); unused
+  exports in the UI; the Django admin offered a pallet delete button that could only fail.
+- **Docs that overclaimed:** `DESIGN.md` said the chart takes "one SQL query" and that
+  current stock uses the same filter as the history. Checking the code showed two queries
+  (one aggregate for every day, plus the capacity) and a different filter for current stock,
+  kept consistent by a `CHECK` constraint. I corrected the wording and the docstring and added
+  a test that pins the query count, so the claim can't silently become false again.
+- **Cut:** a `simulate_activity` command and a scheduled GitHub Actions job that wrote sample
+  loads and unloads to the hosted database to keep the demo chart moving. It was beyond the
+  brief and needed the production database URL as a GitHub secret. `reset_sample_data`
+  covers the same need on demand.
+- **Left as is, and documented:** two browser tabs refreshing an expired token at the same
+  moment can, rarely, sign both out (DESIGN.md §5). Logout leaves an already-issued access
+  token valid until it expires (DESIGN.md §8).
+
 ## Remaining uncertainty
 
-- The hosted deployment (Render for the UI and API, Neon for the database) is configured
-  (a `render.yaml` in each repository) but had not been deployed at the time of this first pass.
+- The app is deployed on Render (UI static site and API web service) with Neon PostgreSQL.
+  I checked `/health/`, Swagger, the CORS preflight from the UI origin, and that the UI bundle
+  points at the hosted API.
+- The tests run on SQLite. On PostgreSQL, stock operations serialise on a `SELECT … FOR UPDATE`
+  lock on the shuttle row; that path runs only on the hosted deployment and is not covered by
+  an automated test.
 - `NUM_PROXIES=1` on Render assumes a single proxy hop for client-IP throttling. If Render
   adds more hops, all users would share one login-throttle bucket. This needs checking on the
   live deployment.
 - The suite was run on Windows only. CI on Linux is deferred.
 
-## My review (to complete)
-
-- [ ] Read every file in `accounts/`, `warehouse/`, `core/` and `src/`, and noted what I changed.
-- [ ] Ran the app as each role in the browser.
-- [ ] Deployed and verified the hosted URLs.
-- *Changes I made after review:* …
-
 ## UI design pass with Impeccable
 
-After the first pass I used **Impeccable** (`pbakaus/impeccable`, v4.11.1), a design-quality
-plugin for Claude Code, to review and improve the UI. It runs inside the same Claude Code
-session (same model). It adds design playbooks, a deterministic anti-pattern detector, and
-review/documentation subagents. It ran locally; nothing was uploaded (not signed in).
+After the first pass I used **Impeccable** (`pbakaus/impeccable`, v4.11.1) to review and
+improve the UI. It runs locally inside the same Claude Code session and adds design
+playbooks, an anti-pattern detector and review subagents.
 
-### What was run, in order
+What came out of it, and what I decided:
 
-| Step | Impeccable command | Outcome |
-|---|---|---|
-| 1 | `audit` | Technical audit scored **14/20**. Main findings: light-mode status colours and dimmed text failed WCAG AA (2.2–3.3:1), the live indicator re-announced every second, no `h1`, and pallet numbers truncated on phones. Report: `.impeccable/audit/`. |
-| 2 | `doctor` | Flagged `DESIGN.md` as stale. This was a false positive: it treats any `DESIGN.md` as a visual spec, and ours is the system-design document. **I declined its suggested fixes** (regenerating or compacting `DESIGN.md`), which would have overwritten this document. |
-| 3 | `critique` (Warehouse map, Auditor dashboard) | Two isolated subagents: a design review, and a detector/browser pass. Scores: map **26/40**, dashboard **24/40**. It found a real **P0 bug**: on screens ≤ 992px, the unload confirmation opened *behind* the details drawer, invisible but holding keyboard focus on the destructive button. I verified this independently in the browser before acting on it. |
-| 4 | `harden` | P0 fixed: unload confirms as a second step inside the drawer, the drawer steps aside for the Load dialog, and every confirmation starts with focus on **Cancel**. A mobile Playwright regression was added and confirmed to **fail on the old code**. |
-| 5 | `init` | Wrote `PRODUCT.md` (users, purpose, constraints) after a short interview. |
-| 6 | Visual direction build, then finish review, then documentation | I chose the visual direction ("floor-marking": IBM Plex, slate shell, hazard-striped A1, panels with header bars, readout strip with a 24-bay meter). The finish-reviewer subagent returned **fix** (5 items); after the fixes it returned **ship**. The documenter wrote the visual spec to **`docs/VISUAL_DESIGN.md`** (not `DESIGN.md`) plus `.impeccable/design.json`. |
-| 7 | Requirement correction | The critique had proposed "occupied is not red". **I overrode that**: the brief mandates green for free and red for occupied. The palette was restored (tint + dark text + icon + caption, colour never the only cue), the chart went back to stacked Occupied + Free with a legend, and the rule is now recorded in `PRODUCT.md` so later passes don't revert it. |
+- **Accessibility audit:** light-mode status colours and dimmed text failed WCAG AA
+  (2.2–3.3:1), the live indicator re-announced every second, there was no `h1`, and pallet
+  numbers were cut off on phones. All fixed. A computed-contrast check over every text node
+  (all pages, light and dark, 390/640/1440 px) now reports 0 failures.
+- **A real bug:** on screens ≤ 992 px the unload confirmation opened *behind* the details
+  drawer, invisible but holding keyboard focus on the destructive button. I reproduced it in
+  the browser before fixing it. Unload now confirms as a second step inside the drawer, and
+  every confirmation starts with focus on **Cancel**. A mobile Playwright test covers it and
+  fails on the old code.
+- **Visual direction:** I chose the "floor-marking" look (IBM Plex, slate shell,
+  hazard-striped A1, a 24-bay meter). The visual spec is in `docs/VISUAL_DESIGN.md`.
+- **Overrides:** the tool proposed that occupied cells should not be red. I kept green for
+  free and red for occupied because the brief requires it, with text and an icon so colour
+  is never the only cue. It also wanted to regenerate `DESIGN.md` as a visual spec; I
+  declined, because that file is the system-design document.
+- **Deferred:** a shuttle chip in the header, a mobile bottom tab bar, map-based destination
+  picking, inventory sorting/export, and a phone layout for the inventory table (it still
+  scrolls horizontally). The Users and Login pages inherit the theme but were not redesigned.
 
-Commits: `65a12ed` (P0 fix and visual system) and `7872a21` (brief-mandated green/red palette).
-
-### How the output was verified
-
-| Check | Result |
-|---|---|
-| `tsc -b` / ESLint | clean |
-| Vitest | 31 passed (adds unit tests for the pallet-number split on narrow bays) |
-| Playwright e2e (desktop and mobile projects) | 26 passed |
-| Impeccable detector on changed files | 0 findings |
-| Computed-contrast probe over every text node: Login, Map (with and without a selection), Shuttle, Dashboard, Users; light and dark; 390 / 640 / 1440px | 0 failures, from dozens in the audit |
-| Bay and chart colours measured from computed styles, light and dark | text 6.8–11.1:1; bay borders and chart series ≥ 3.45:1 against the panel |
-| `npm run build` | succeeds; self-hosted fonts add about 5 KB gzipped of CSS |
-
-### Judgement calls that were mine, not the tool's
-
-- Keeping `DESIGN.md` as the system-design document and putting the visual spec in
-  `docs/VISUAL_DESIGN.md`.
-- Scope: the P0 and P1 issues only. The shuttle chip in the header, a mobile bottom tab bar,
-  a shuttle marker on the map, map-based destination picking, inventory sorting/export and
-  a phone layout for the inventory table were deferred.
-- Restoring the brief's green/red state colours over the tool's proposed palette.
-
-### Known gaps left open
-
-- Users and Login inherit the theme but were not redesigned (stock role-badge hues, a
-  shadow on the login card).
-- On phones the inventory table still scrolls horizontally.
-- Red and green chart segments are only 1.3:1 against each other. A panel-coloured gap,
-  the legend and the Table view carry the distinction.
+The design work is in commits `65a12ed` and `cc855dc`.

@@ -10,7 +10,7 @@ import type {
   UserUpdateRequest,
 } from '@/api/types';
 
-export interface UserFilters {
+interface UserFilters {
   search: string;
   page: number;
 }
