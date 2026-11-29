@@ -1,11 +1,12 @@
-import { Alert, Button, Center, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Button, Center, Loader, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconBuildingWarehouse } from '@tabler/icons-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, type Location as RouterLocation } from 'react-router';
 import { z } from 'zod';
 
 import { errorMessage } from '@/api/errors';
+import { useServerWaking, waitForServer } from '@/api/serverWake';
 import { useAuth } from '@/auth/context';
 import { zodValidator } from '@/lib/forms';
 
@@ -20,6 +21,12 @@ export function LoginPage() {
   const location = useLocation();
   const [error, setError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
+  const waking = useServerWaking();
+
+  // Start waking a sleeping server while the user is still typing.
+  useEffect(() => {
+    waitForServer().catch(() => undefined);
+  }, []);
 
   const from = (location.state as { from?: RouterLocation } | null)?.from;
   const destination = from ? `${from.pathname}${from.search}` : '/';
@@ -35,6 +42,7 @@ export function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
+      await waitForServer();
       await login({ username: values.username.trim(), password: values.password });
       navigate(destination, { replace: true });
     } catch (caught) {
@@ -57,6 +65,11 @@ export function LoginPage() {
                 Sign in to continue
               </Text>
             </Stack>
+            {waking && (
+              <Alert color="blue" role="status" icon={<Loader size="xs" />} data-testid="server-waking">
+                Waking up the server. Free hosting sleeps when idle, so this can take up to a minute.
+              </Alert>
+            )}
             {error != null && (
               <Alert color="red" role="alert" title="Sign-in failed">
                 {errorMessage(error)}

@@ -134,6 +134,13 @@ editing the shuttle in `/admin/`.
 - An expired access token is refreshed transparently, and concurrent 401s share one refresh.
   Refresh tokens are single-use, so if another tab already used ours, the tab adopts the new
   pair that tab stored instead of signing out.
+- **Cold starts on free hosting:** the API sleeps when idle, and during the 30–60 s it takes to
+  start, browser requests fail rather than wait. `src/api/serverWake.ts` asks `GET /health/`
+  (200 only when Django runs and the database answers) every 3 s, with a 10 s limit per
+  attempt, for up to 90 s. The login page starts this as soon as it opens, shows "Waking up the
+  server" if it takes longer than 3 s, and sends the sign-in only once the server is up.
+  Restoring a saved session waits the same way. Locally the first check answers at once, so
+  nothing is shown.
 - Barcode scanners send Enter after a scan; in the barcode field, Enter moves focus instead of
   submitting.
 

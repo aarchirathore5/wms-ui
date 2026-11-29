@@ -33,8 +33,12 @@ export class ApiError extends Error {
     return this.status === 0;
   }
 
-  /** Client errors are deterministic: retrying the same request will not help. */
+  /**
+   * Client errors are deterministic: retrying the same request will not help.
+   * `server_unavailable` comes from waitForServer, which has already retried for 90 s.
+   */
   get isRetryable(): boolean {
+    if (this.code === 'server_unavailable') return false;
     return this.status === 0 || this.status === 429 || this.status >= 500;
   }
 

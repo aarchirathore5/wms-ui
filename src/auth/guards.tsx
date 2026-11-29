@@ -1,6 +1,7 @@
 import { Button, Center, Stack, Text, Title } from '@mantine/core';
 import { Navigate, Outlet, useLocation } from 'react-router';
 
+import { useServerWaking } from '@/api/serverWake';
 import type { Capability } from '@/api/types';
 import { FullPageLoader } from '@/components/FullPageLoader';
 import { ForbiddenPage } from '@/pages/ForbiddenPage';
@@ -11,10 +12,15 @@ import { useAuth } from './context';
 export function RequireAuth() {
   const { status, retry, logout } = useAuth();
   const location = useLocation();
+  const waking = useServerWaking();
 
   switch (status) {
     case 'loading':
-      return <FullPageLoader label="Restoring your session…" />;
+      return (
+        <FullPageLoader
+          label={waking ? 'Waking up the server, this can take up to a minute…' : 'Restoring your session…'}
+        />
+      );
     case 'anonymous':
       // Remember where the user was going so login can send them back there.
       return <Navigate to="/login" replace state={{ from: location }} />;

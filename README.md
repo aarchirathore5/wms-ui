@@ -78,12 +78,12 @@ Playwright does **not** start servers (no `webServer` block), as the evaluator r
 Reporters: `list` (console), **full JSON** (`PLAYWRIGHT_JSON_OUTPUT_FILE`) and HTML
 (`playwright-report/`). Exit code is non-zero on any failure.
 
-### What is covered (26 tests, Chromium)
+### What is covered (27 tests, Chromium)
 
 | Spec | Verifies |
 |---|---|
 | `auth.setup.ts` | Real UI login for each role; saves the session for the other specs |
-| `auth.spec.ts` | Wrong password → message and no session; deep link survives the login redirect; sign-out |
+| `auth.spec.ts` | Wrong password → message and no session; deep link survives the login redirect; sign-in during a simulated cold start shows "Waking up the server" and logs in once `/health/` answers; sign-out |
 | `access-control.spec.ts` | Auditor read-only (no load/unload UI, 403 page, **API returns 403**); technician has no dashboard/users (UI + API); admin sees everything |
 | `stock-operations.spec.ts` | Load through the dialog → map, details, movement history and **server state** agree → unload; client validation sends no request; server 409 duplicate shown on the field; A1 offers no action |
 | `live-updates.spec.ts` | Two browser sessions: the auditor sees the technician's load **and** unload within **5 s** |
@@ -102,13 +102,13 @@ warehouse. `retries: 0` keeps flaky behaviour visible.
 
 ```
 $ npm test            (Windows 11, Node 26.13, Chromium, local API on SQLite)
-  26 passed (54.9s)
+  27 passed (1.6m)
 ```
 
 Run like the evaluator: a fresh SQLite file, `migrate` + `seed_demo`, API and UI on
 non-default ports, credentials only from environment variables. The suite was run twice in a
-row against the same database (26/26 both times) to check repeatability.
-JSON stats: `expected=26 unexpected=0 flaky=0 skipped=0`.
+row against the same database (27/27 both times) to check repeatability.
+JSON stats: `expected=27 unexpected=0 flaky=0 skipped=0`.
 
 Known side effect: `user-admin.spec.ts` leaves one deactivated `e2e_*` user per run.
 Removing access, not deleting, is the designed behaviour.
@@ -118,7 +118,7 @@ Removing access, not deleting, is the designed behaviour.
 ```bash
 npm run typecheck    # tsc -b, strict
 npm run lint         # ESLint (typescript-eslint, react-hooks)
-npm run test:unit    # Vitest: grid logic, validation schemas, formatting (26 tests)
+npm run test:unit    # Vitest: grid logic, validation schemas, formatting, server wake-up (35 tests)
 npm run build        # production bundle
 npm run api:types    # regenerate src/api/schema.gen.ts from a running API
 ```
@@ -141,8 +141,10 @@ Both halves run on **Render**, each from a Blueprint in its own repository, with
 
 ## Known limitations
 
-- The free Render API instance sleeps when idle: the first request after a pause can take
-  ~30–60 s. The UI is a static site and loads immediately; its first API call waits.
+- The free Render API instance sleeps after ~15 idle minutes, and waking it takes ~30–60 s.
+  The UI (a static site) loads immediately and checks `/health/` straight away. While the API
+  starts, the login page shows "Waking up the server…" and a sign-in waits for it instead of
+  failing. It gives up after 90 s with a "try again" message.
 - Tokens are kept in `localStorage` (trade-off explained in DESIGN.md §8).
 - Shuttle status/battery are static values from the database. They can be edited only in the
   Django admin (`/admin/`); that is not required by the brief. If the shuttle is set to a
