@@ -3,6 +3,7 @@ import { type PropsWithChildren, useCallback, useEffect, useMemo, useSyncExterna
 
 import { api } from '@/api/client';
 import { queryKeys } from '@/api/queryKeys';
+import { waitForServer } from '@/api/serverWake';
 import type { Capability, CurrentUser, LoginRequest, TokenPairResponse } from '@/api/types';
 
 import { AuthContext, type AuthContextValue, type AuthStatus } from './context';
@@ -15,7 +16,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const me = useQuery({
     queryKey: queryKeys.me,
-    queryFn: ({ signal }) => api.get<CurrentUser>('/api/v1/auth/me/', { signal }),
+    queryFn: async ({ signal }) => {
+      // Restoring a saved session (e.g. the next morning): let a sleeping server start first.
+      if (!queryClient.getQueryData(queryKeys.me)) await waitForServer();
+      return api.get<CurrentUser>('/api/v1/auth/me/', { signal });
+    },
     enabled: isLoggedIn,
     staleTime: 30_000,
     // Picks up role changes or deactivation made by an admin in another session.

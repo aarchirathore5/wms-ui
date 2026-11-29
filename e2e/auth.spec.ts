@@ -27,6 +27,30 @@ test.describe('authentication', () => {
     await expect(page.getByRole('heading', { name: 'Auditor dashboard' })).toBeVisible();
   });
 
+  test('sign-in waits for a sleeping server instead of failing', async ({ page }) => {
+    const { username, password } = credentials('technician');
+    // Simulate a free-tier cold start: the health check fails for the first 6 seconds.
+    const wakesAt = Date.now() + 6_000;
+    await page.route('**/health/', (route) =>
+      Date.now() < wakesAt ? route.fulfill({ status: 503, body: '' }) : route.continue(),
+    );
+    let loginSentAt = 0;
+    page.on('request', (request) => {
+      if (request.method() === 'POST' && request.url().endsWith('/api/v1/auth/login/')) {
+        loginSentAt = Date.now();
+      }
+    });
+
+    await page.goto('/login');
+    const notice = page.getByTestId('server-waking');
+    await expect(notice).toBeVisible({ timeout: 10_000 });
+    await new LoginPage(page).signIn(username, password);
+
+    await expect(page.getByRole('heading', { name: 'Warehouse map' })).toBeVisible({ timeout: 15_000 });
+    expect(loginSentAt).toBeGreaterThanOrEqual(wakesAt);
+    await expect(notice).toBeHidden();
+  });
+
   test('signing out ends the session for protected pages', async ({ page }) => {
     const { username, password } = credentials('technician');
     await page.goto('/login');
