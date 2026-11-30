@@ -130,9 +130,16 @@ needed. The services were created in the Render dashboard from the public reposi
 Each repository also has a `render.yaml` that records the intended settings and can be used
 as a Render Blueprint.
 
-- **API:** Render web service (`render.yaml` in the API repo) + **Neon** PostgreSQL
-  (persistent free tier). Secrets (`DJANGO_SECRET_KEY`, `DATABASE_URL`, `EVAL_*_PASSWORD`)
-  are set in the Render dashboard. `seed_demo` runs during each build and is idempotent.
+- **API:** Render web service (Python, free plan) + **Neon** PostgreSQL (persistent free
+  tier). Settings, the same as the API repo's `render.yaml`:
+  - Build: `pip install -r requirements.txt && python manage.py collectstatic --noinput &&
+    python manage.py migrate --noinput && python manage.py seed_demo`. `seed_demo` is
+    idempotent, so every deploy is safe.
+  - Start: `gunicorn config.wsgi:application --workers 2 --timeout 60`. Health check `/health/`.
+  - Environment: `PYTHON_VERSION=3.12.10`, `DJANGO_DEBUG=false`, `NUM_PROXIES=1`, and the
+    secrets `DJANGO_SECRET_KEY`, `DATABASE_URL`, `CORS_ALLOWED_ORIGINS` (the UI origin),
+    `CSRF_TRUSTED_ORIGINS` and `EVAL_*_PASSWORD`. Render supplies the service's hostname
+    (`RENDER_EXTERNAL_HOSTNAME`), which the settings add to `ALLOWED_HOSTS`.
 - **UI:** Render static site. Build command `npm ci && npm run build`, publish directory
   `dist/`. `VITE_API_BASE_URL` is set to the API URL and baked in at build time, so changing
   it needs a redeploy. The API's `CORS_ALLOWED_ORIGINS` must contain the UI origin.
