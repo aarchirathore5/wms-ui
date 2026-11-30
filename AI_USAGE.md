@@ -128,7 +128,8 @@ documentation, and I decided what to do with each:
 - `NUM_PROXIES=1` on Render assumes a single proxy hop for client-IP throttling. If Render
   adds more hops, all users would share one login-throttle bucket. This needs checking on the
   live deployment.
-- The suite was run on Windows only. CI on Linux is deferred.
+- The suites were run on Windows and macOS (Node 20.19, fresh clone, evaluator-style run:
+  27/27 Playwright). They have not been run on Linux, and there is no CI.
 
 ## UI design pass with Impeccable
 
@@ -148,7 +149,8 @@ What came out of it, and what I decided:
   every confirmation starts with focus on **Cancel**. A mobile Playwright test covers it and
   fails on the old code.
 - **Visual direction:** I chose the "floor-marking" look (IBM Plex, slate shell,
-  hazard-striped A1, a 24-bay meter). The visual spec is in `docs/VISUAL_DESIGN.md`.
+  hazard-striped A1, a 24-bay meter). The colour and type values live in
+  `src/app/tokens.css` and `src/app/theme.ts`.
 - **Overrides:** the tool proposed that occupied cells should not be red. I kept green for
   free and red for occupied because the brief requires it, with text and an icon so colour
   is never the only cue. It also wanted to regenerate `DESIGN.md` as a visual spec; I

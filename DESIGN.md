@@ -251,7 +251,7 @@ the test fails, so the suite can run repeatedly against the same database. It ru
 because every test shares one 24-slot warehouse, with no retries so flakiness stays visible.
 
 Gaps: tests run on SQLite; the PostgreSQL row-lock path runs only on the hosted deployment.
-There is no CI, and the suites have been run on Windows only.
+There is no CI.
 
 ## 10. Deferred work
 
